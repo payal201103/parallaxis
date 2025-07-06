@@ -1,0 +1,97 @@
+---
+import { Image } from "astro:assets";
+import { getLangFromUrl, useTranslatedPath, useTranslations } from "@i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const { title, url, author, pubDate, description, image, titleInside = false, alt } = Astro.props;
+
+// Check if image exists and is valid
+const hasImage = image && image.trim() !== "";
+---
+
+<a href={translatePath(url)} title={title} class="group">
+	<article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg">
+		{
+			hasImage ? (
+				<div
+					class:list={[
+						"article-overlay relative block w-full overflow-hidden lg:col-span-2",
+						titleInside ? "article-gradient-overlay-bottom" : "article-gradient-overlay",
+					]}>
+					<Image class="relative aspect-[384/246] h-full w-full bg-center object-fill" src={image} alt={alt || title} inferSize={true} />
+				</div>
+			) : (
+				<div class="relative flex aspect-[384/246] w-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+					<div class="text-center text-gray-400">
+						<svg class="mx-auto mb-2 h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="1.5"
+								d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16l4-4 4 4m-4-8h.01"
+							/>
+						</svg>
+						<p class="text-xs font-medium">No Image</p>
+					</div>
+				</div>
+			)
+		}
+		<div
+			class={`flex w-full flex-1 flex-col items-start justify-between  ${
+				titleInside ? "absolute bottom-0 text-white p-12" : "text-black pt-4 md:p-2 md:pt-6"
+			}`}>
+			<div class="w-full">
+				<div>
+					<p class="font-mono text-lg font-medium uppercase tracking-wide lg:text-xl">
+						{title}
+					</p>
+				</div>
+				<p class={`mt-2 line-clamp-3 text-base  ${titleInside ? "text-slate-200" : "text-slate-600"}`}>
+					{description}
+				</p>
+			</div>
+			<footer>
+				<div class="mt-6 inline-flex items-center space-x-1">
+					<p class={`text-xs font-medium ${titleInside ? "text-slate-200" : "text-slate-900"}`}>
+						{typeof author === "string" ? author : author?.name || "Unknown"}
+					</p>
+					<span aria-hidden="true">&middot;</span>
+					<div class={`flex text-xs ${titleInside ? "text-slate-300" : "text-slate-500"}`}>
+						<time datetime={pubDate}>{pubDate}</time>
+					</div>
+				</div>
+			</footer>
+		</div>
+	</article>
+</a>
+
+<style>
+	.article-overlay,
+	.article-overlay img {
+		border-radius: inherit;
+	}
+	.article-overlay.article-gradient-overlay {
+		background: linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%);
+	}
+	.article-overlay.article-gradient-overlay-bottom {
+		background: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 5%, rgba(0, 0, 0, 0) 50%);
+	}
+	.article-overlay:before {
+		content: "";
+		border-radius: inherit;
+		filter: url(#article-noise-filter);
+		opacity: 0.5;
+		z-index: 10;
+		@apply absolute bottom-0 left-0 right-0 top-0 rounded-lg;
+	}
+
+	.line-clamp-3 {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+</style>

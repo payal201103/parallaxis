@@ -1,0 +1,375 @@
+---
+import type { AstroSeoProps } from "@astrolib/seo";
+import MarkdownPostLayout from "../../layouts/MarkdownPostLayout.astro";
+import type { GetStaticPaths } from "astro";
+import { sanityFetch, getImageUrl, validateSanityConfig } from "@/lib/sanity-config";
+
+// TypeScript interfaces
+interface SanityImage {
+	asset?: {
+		_ref?: string;
+		url?: string;
+	};
+	alt?: string;
+}
+
+interface SanityAuthor {
+	_id: string;
+	name: string;
+	slug?: {
+		current: string;
+	};
+	image?: SanityImage;
+	bio?: any[];
+}
+
+interface SanityCategory {
+	_id: string;
+	title: string;
+	slug?: {
+		current: string;
+	};
+}
+
+interface SanityPost {
+	_id: string;
+	title: string;
+	slug: {
+		current: string;
+	};
+	excerpt?: string;
+	publishedAt: string;
+	mainImage?: SanityImage;
+	author?: SanityAuthor;
+	categories?: SanityCategory[];
+	body?: any[];
+	authorName?: string;
+	authorImage?: string;
+}
+
+// Function to render Sanity's Portable Text to HTML
+function renderPortableText(blocks: any[]): string {
+	if (!blocks || !Array.isArray(blocks)) return "";
+
+	return blocks
+		.map((block: any) => {
+			if (!block._type) return "";
+
+			switch (block._type) {
+				case "block":
+					if (!block.children) return "";
+
+					const text = block.children
+						.map((child: any) => {
+							if (child._type !== "span") return "";
+
+							let content = child.text || "";
+
+							// Apply marks (bold, italic, etc.)
+							if (child.marks && child.marks.length > 0) {
+								child.marks.forEach((mark: string) => {
+									switch (mark) {
+										case "strong":
+											content = `<strong>${content}</strong>`;
+											break;
+										case "em":
+											content = `<em>${content}</em>`;
+											break;
+										case "code":
+											content = `<code class="bg-gray-100 px-2 py-1 rounded text-sm font-mono">${content}</code>`;
+											break;
+									}
+								});
+							}
+
+							return content;
+						})
+						.join("");
+
+					// Apply block styles
+					switch (block.style) {
+						case "h1":
+							return `<h1 class="text-4xl font-bold mt-8 mb-4 text-gray-900">${text}</h1>`;
+						case "h2":
+							return `<h2 class="text-3xl font-semibold mt-8 mb-4 text-gray-900">${text}</h2>`;
+						case "h3":
+							return `<h3 class="text-2xl font-semibold mt-6 mb-3 text-gray-900">${text}</h3>`;
+						case "h4":
+							return `<h4 class="text-xl font-semibold mt-6 mb-3 text-gray-900">${text}</h4>`;
+						case "blockquote":
+							return `<blockquote class="border-l-4 border-blue-500 pl-4 my-6 italic text-gray-700">${text}</blockquote>`;
+						default:
+							return `<p class="mb-4 text-gray-700 leading-relaxed">${text}</p>`;
+					}
+
+				case "image":
+					const imageUrl = getImageUrl(block);
+					if (!imageUrl) return "";
+
+					return `
+          <figure class="my-8">
+            <img 
+              src="${imageUrl}" 
+              alt="${block.alt || ""}" 
+              class="w-full rounded-lg shadow-lg"
+              loading="lazy"
+            />
+            ${block.alt ? `<figcaption class="text-center text-sm text-gray-600 mt-2">${block.alt}</figcaption>` : ""}
+          </figure>
+        `;
+
+				default:
+					return "";
+			}
+		})
+		.join("");
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	try {
+		// Validate configuration first
+		if (!validateSanityConfig()) {
+			console.warn("⚠️ Sanity configuration invalid, returning empty paths");
+			return [];
+		}
+
+		// Fetch all posts from Sanity (keep raw mainImage data)
+		const query = `*[_type == "post" && defined(slug.current)] {
+      slug,
+      title,
+      excerpt,
+      publishedAt,
+      mainImage,
+      author-> {
+        name,
+        slug,
+        image,
+        bio
+      },
+      categories[]-> {
+        title,
+        slug
+      },
+      body,
+      "authorName": author->name,
+      "authorImage": author->image.asset->url
+    }`;
+
+		const posts: SanityPost[] = await sanityFetch(query);
+		return posts
+			.filter((post: SanityPost) => post.slug?.current) // Only posts with valid slugs
+			.map((post: SanityPost) => {
+				console.log(`📄 Generated path for: /blog/${post.slug.current}`);
+				return {
+					params: {
+						slug: post.slug.current,
+					},
+					props: { post },
+				};
+			});
+	} catch (error) {
+		console.error("❌ Error fetching posts for static paths:", error);
+		return [];
+	}
+};
+
+type Props = {
+	post: SanityPost;
+};
+
+const { post }: Props = Astro.props;
+
+// Extract excerpt from body if not available
+function extractExcerpt(body: any[], maxLength: number = 160): string {
+	if (!body || !Array.isArray(body)) return "";
+
+	const textBlock = body.find((block: any) => block._type === "block" && block.children);
+	if (!textBlock?.children) return "";
+
+	const text = textBlock.children
+		.filter((child: any) => child._type === "span" && child.text)
+		.map((child: any) => child.text)
+		.join(" ");
+
+	if (text.length <= maxLength) return text;
+
+	const truncated = text.substring(0, maxLength);
+	const lastSpace = truncated.lastIndexOf(" ");
+	return lastSpace > 0 ? truncated.substring(0, lastSpace) + "..." : truncated + "...";
+}
+
+// Convert Sanity body to plain text for reading time calculation
+function convertBodyToPlainText(body: any[]): string {
+	if (!body || !Array.isArray(body)) return "";
+
+	return body
+		.filter((block: any) => block._type === "block" && block.children)
+		.map((block: any) => {
+			return block.children
+				.filter((child: any) => child._type === "span" && child.text)
+				.map((child: any) => child.text)
+				.join(" ");
+		})
+		.join(" ");
+}
+
+// Prepare frontmatter data to match MarkdownPostLayout expectations
+const frontmatter = {
+	title: post.title || "Untitled Post",
+	description: post.excerpt || extractExcerpt(post.body || []),
+	pubDate: post.publishedAt ? new Date(post.publishedAt) : new Date(),
+	author: {
+		name: post.author?.name || post.authorName || "Unknown",
+		link: post.author?.slug?.current ? `/authors/${post.author.slug.current}` : "#", // Create author link
+	},
+	image: {
+		source: getImageUrl(post.mainImage) || "https://parallaxis.in/placeholder-blog.jpg", // Fallback image
+		alt: post.mainImage?.alt || post.title || "Blog post image",
+	},
+	tags: post.categories?.map((cat: SanityCategory) => cat.title) || [], // Convert categories to tags
+	link: undefined, // No external link for blog posts
+};
+
+// Debug logging
+console.log("🖼️ Blog View - mainImage data:", post.mainImage);
+console.log("🖼️ Blog View - Generated image URL:", frontmatter.image.source);
+
+// SEO configuration
+const seo: AstroSeoProps = {
+	title: post.title,
+	description: frontmatter.description,
+	canonical: `https://parallaxis.in/blog/${post.slug.current}/`,
+	openGraph: {
+		url: `https://parallaxis.in/blog/${post.slug.current}/`,
+		title: post.title,
+		description: frontmatter.description,
+		images: [
+			{
+				url: frontmatter.image.source,
+				width: 1200,
+				height: 630,
+				alt: frontmatter.image.alt,
+				type: "image/jpeg",
+			},
+			{
+				url: "https://parallaxis.in/opengraph/twitter-og.jpg",
+				width: 4096,
+				height: 4096,
+				alt: "Twitter open graph",
+				type: "image/jpeg",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@parallaxis",
+		site: "@parallaxis",
+		cardType: "summary_large_image",
+	},
+};
+
+// Convert body to plain text for the layout's reading time calculation
+const bodyAsPlainText = convertBodyToPlainText(post.body || []);
+
+// Render the post content for the slot
+const renderedContent = renderPortableText(post.body || []);
+---
+
+<MarkdownPostLayout frontmatter={frontmatter} body={bodyAsPlainText} seo={seo}>
+	<!-- This content will be placed in the <slot /> of MarkdownPostLayout -->
+	<div class="prose-content" set:html={renderedContent} />
+</MarkdownPostLayout>
+
+<style>
+	.prose-content {
+		@apply leading-relaxed text-gray-700;
+	}
+
+	.prose-content > * + * {
+		@apply mt-6;
+	}
+
+	.prose-content h1,
+	.prose-content h2,
+	.prose-content h3,
+	.prose-content h4 {
+		@apply font-semibold text-gray-900;
+	}
+
+	.prose-content h1 {
+		@apply mb-6 mt-8 text-4xl;
+	}
+
+	.prose-content h2 {
+		@apply mb-4 mt-8 text-3xl;
+	}
+
+	.prose-content h3 {
+		@apply mb-3 mt-6 text-2xl;
+	}
+
+	.prose-content h4 {
+		@apply mb-3 mt-6 text-xl;
+	}
+
+	.prose-content p {
+		@apply mb-4 leading-relaxed;
+	}
+
+	.prose-content img {
+		@apply my-8 rounded-lg shadow-md;
+	}
+
+	.prose-content blockquote {
+		@apply my-8 border-l-4 border-blue-500 pl-6 italic text-gray-700;
+	}
+
+	.prose-content code {
+		@apply rounded bg-gray-100 px-2 py-1 font-mono text-sm;
+	}
+
+	.prose-content pre {
+		@apply my-6 overflow-x-auto rounded-lg bg-gray-900 p-6 text-white;
+	}
+
+	.prose-content pre code {
+		@apply bg-transparent px-0 py-0;
+	}
+
+	.prose-content ul,
+	.prose-content ol {
+		@apply mb-6 pl-6;
+	}
+
+	.prose-content li {
+		@apply mb-2;
+	}
+
+	.prose-content ul li {
+		@apply list-disc;
+	}
+
+	.prose-content ol li {
+		@apply list-decimal;
+	}
+
+	.prose-content a {
+		@apply text-blue-600 underline hover:text-blue-800;
+	}
+
+	.prose-content strong {
+		@apply font-semibold text-gray-900;
+	}
+
+	.prose-content em {
+		@apply italic;
+	}
+
+	.prose-content figure {
+		@apply my-8;
+	}
+
+	.prose-content figcaption {
+		@apply mt-2 text-center text-sm italic text-gray-600;
+	}
+</style>

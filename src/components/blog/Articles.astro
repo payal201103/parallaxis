@@ -1,0 +1,378 @@
+---
+import Entry from "@/components/blog/Entry.astro";
+import Title from "@components/global/Title.astro";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { actions } from "astro:actions";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+// Sanity configuration
+const SANITY_PROJECT_ID = import.meta.env.SANITY_PROJECT_ID;
+const SANITY_DATASET = import.meta.env.SANITY_DATASET || "production";
+const SANITY_API_VERSION = "2023-05-03";
+
+// Pagination settings
+const url = Astro.url;
+const currentPage = parseInt(url.searchParams.get("page") || "1");
+const limit = 9;
+
+// Helper functions (same as before)
+function getImageUrl(image: any): string {
+	if (!image?.asset) return "";
+
+	if (image.asset.url) {
+		return image.asset.url;
+	}
+
+	if (image.asset._ref) {
+		const ref = image.asset._ref;
+		const [_file, id, extension] = ref.split("-");
+		return `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${id}.${extension}`;
+	}
+
+	return "";
+}
+
+function extractExcerpt(body: any[], maxLength: number = 150): string {
+	if (!body || !Array.isArray(body)) return "";
+
+	const textBlock = body.find((block) => block._type === "block" && block.children);
+	if (!textBlock?.children) return "";
+
+	const text = textBlock.children
+		.filter((child: any) => child._type === "span" && child.text)
+		.map((child: any) => child.text)
+		.join(" ");
+
+	if (text.length <= maxLength) return text;
+
+	const truncated = text.substring(0, maxLength);
+	const lastSpace = truncated.lastIndexOf(" ");
+	return lastSpace > 0 ? truncated.substring(0, lastSpace) + "..." : truncated + "...";
+}
+
+// Fetch initial posts (all posts up to current page for server-side rendering)
+let allPosts: any[] = [];
+let totalCount = 0;
+let hasMore = false;
+let error: string | null = null;
+
+try {
+	const start = 0; // Always start from 0 to show all posts up to current page
+	const end = currentPage * limit; // Show all posts up to current page
+
+	const postsQuery = `*[_type == "post"] | order(publishedAt desc) [${start}...${end}] {
+    title, 
+    slug, 
+    categories[]->{ title, _id },
+    mainImage{ asset->{ _id, url }, alt },
+    body, 
+    publishedAt,
+    "authorName": author->name,
+    "authorImage": author->image.asset->url
+  }`;
+
+	const totalCountQuery = `count(*[_type == "post"])`;
+
+	const baseUrl = `https://${SANITY_PROJECT_ID}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}`;
+
+	const [postsResponse, countResponse] = await Promise.all([
+		fetch(`${baseUrl}?query=${encodeURIComponent(postsQuery)}`),
+		fetch(`${baseUrl}?query=${encodeURIComponent(totalCountQuery)}`),
+	]);
+
+	if (!postsResponse.ok || !countResponse.ok) {
+		throw new Error(`HTTP error! Posts: ${postsResponse.status}, Count: ${countResponse.status}`);
+	}
+
+	const [postsData, countData] = await Promise.all([postsResponse.json(), countResponse.json()]);
+
+	const posts = postsData.result || [];
+	totalCount = countData.result || 0;
+	hasMore = end < totalCount;
+
+	// Transform posts
+	allPosts = posts.map((post: any) => ({
+		slug: post.slug?.current || "",
+		title: post.title || "",
+		description: extractExcerpt(post.body) || "",
+		pubDate: post.publishedAt,
+		author: { name: post.authorName || "Unknown" },
+		image: getImageUrl(post.mainImage),
+		alt: post.mainImage?.alt || post.title || "",
+		categories: post.categories || [],
+	}));
+} catch (e) {
+	console.error("Failed to fetch posts:", e);
+	error = "Failed to load blog posts";
+	allPosts = [];
+}
+---
+
+<section>
+	<div class="absolute inset-x-0 top-[-10rem] transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]" aria-hidden="true">
+		<div class="gradient-element"></div>
+	</div>
+	<div class="mx-auto flex flex-col gap-16 px-8 py-24 md:px-12 lg:pt-32 2xl:max-w-7xl">
+		<!-- SVG filter -->
+		<svg class="hidden" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg">
+			<filter id="article-noise-filter">
+				<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+			</filter>
+		</svg>
+
+		<Title title={t("blog.title")} subtitle={t("blog.subtitle")} class="pb-10 pt-20 uppercase" />
+
+		{
+			allPosts.length === 0 && !error && (
+				<div class="rounded-lg bg-gray-50 p-8 text-center">
+					<p class="text-lg font-medium text-gray-600">No posts found</p>
+					<p class="mt-2 text-sm text-gray-500">Check back later for new content.</p>
+				</div>
+			)
+		}
+
+		<!-- Featured post (first/latest) -->
+		{
+			allPosts && allPosts[0] && (
+				<Entry
+					url={"/blog/" + allPosts[0].slug}
+					title={allPosts[0].title}
+					description={allPosts[0].description}
+					alt={allPosts[0].alt}
+					pubDate={new Date(allPosts[0].pubDate).toISOString().slice(0, 10)}
+					author={allPosts[0].author}
+					image={allPosts[0].image}
+					titleInside={false}
+				/>
+			)
+		}
+
+		<!-- Posts grid -->
+		{
+			allPosts.length > 1 && (
+				<div id="posts-grid" class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
+					{allPosts.slice(1).map((post) => (
+						<Entry
+							url={"/blog/" + post.slug}
+							title={post.title}
+							description={post.description}
+							alt={post.alt}
+							pubDate={new Date(post.pubDate).toISOString().slice(0, 10)}
+							author={post.author}
+							image={post.image}
+							titleInside={false}
+						/>
+					))}
+				</div>
+			)
+		}
+
+		<!-- Load More Form -->
+		{
+			hasMore && (
+				<div class="mt-12 text-center">
+					<form method="POST" action={actions.loadMorePosts} id="load-more-form">
+						<input type="hidden" name="page" value={currentPage + 1} id="page-input" />
+						<input type="hidden" name="limit" value={limit} />
+						<button
+							type="submit"
+							id="load-more-btn"
+							class="rounded-lg bg-zinc-900 px-8 py-3 font-medium text-slate-200 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+							<span id="load-more-text">Load More Posts</span>
+						</button>
+					</form>
+				</div>
+			)
+		}
+
+		<!-- Posts Counter -->
+		{
+			totalCount > 0 && (
+				<div class="text-center text-sm text-gray-600" id="posts-counter">
+					Showing {allPosts.length} of {totalCount} posts
+				</div>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	import { actions } from "astro:actions";
+
+	// Progressive enhancement
+	document.addEventListener("DOMContentLoaded", function () {
+		const form = document.getElementById("load-more-form") as HTMLFormElement;
+		const loadMoreBtn = document.getElementById("load-more-btn") as HTMLButtonElement;
+		const postsGrid = document.getElementById("posts-grid") as HTMLElement;
+		const loadMoreText = document.getElementById("load-more-text") as HTMLElement;
+		const pageInput = document.getElementById("page-input") as HTMLInputElement;
+		const postsCounter = document.getElementById("posts-counter") as HTMLElement;
+
+		if (!form || !loadMoreBtn || !postsGrid) return;
+
+		let currentPageNumber = parseInt(pageInput.value);
+
+		// Create post element function
+		function createPostElement(post: any) {
+			const hasImage = post.image && post.image.trim() !== "";
+			const pubDate = new Date(post.pubDate).toISOString().slice(0, 10);
+
+			return `
+				<a href="/blog/${post.slug}" title="${post.title}" class="group">
+					<article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg">
+						${
+							hasImage
+								? `
+							<div class="article-overlay relative block w-full overflow-hidden lg:col-span-2 article-gradient-overlay">
+								<img class="relative aspect-[384/246] h-full w-full bg-center object-fill" src="${post.image}" alt="${post.alt}" loading="lazy" />
+							</div>
+						`
+								: `
+							<div class="relative aspect-[384/246] w-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+								<div class="text-center text-gray-400">
+									<svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16l4-4 4 4m-4-8h.01" />
+									</svg>
+									<p class="text-xs font-medium">No Image</p>
+								</div>
+							</div>
+						`
+						}
+						<div class="flex w-full flex-1 flex-col items-start justify-between text-black pt-4 md:p-2 md:pt-6">
+							<div class="w-full">
+								<div>
+									<p class="font-mono text-lg font-medium uppercase tracking-wide lg:text-xl">
+										${post.title}
+									</p>
+								</div>
+								<p class="mt-2 line-clamp-3 text-base text-slate-600">
+									${post.description}
+								</p>
+							</div>
+							<footer>
+								<div class="mt-6 inline-flex items-center space-x-1">
+									<p class="text-xs font-medium text-slate-900">
+										${post.authorName}
+									</p>
+									<span aria-hidden="true">&middot;</span>
+									<div class="flex text-xs text-slate-500">
+										<time datetime="${post.pubDate}">${pubDate}</time>
+									</div>
+								</div>
+							</footer>
+						</div>
+					</article>
+				</a>
+			`;
+		}
+
+		// Enhanced form submission
+		form.addEventListener("submit", async function (e) {
+			e.preventDefault();
+
+			try {
+				// Show loading state
+				loadMoreBtn.disabled = true;
+				loadMoreText.textContent = "Loading...";
+
+				// Call Astro action
+				const formData = new FormData(form);
+				const result = await actions.loadMorePosts(formData);
+
+				if (result.data) {
+					const { posts, hasMore, totalCount } = result.data;
+
+					// Append new posts to grid
+					posts.forEach((post: any) => {
+						const postElement = document.createElement("div");
+						postElement.innerHTML = createPostElement(post);
+						postsGrid.appendChild(postElement.firstElementChild!);
+					});
+
+					// Update state
+					currentPageNumber++;
+					pageInput.value = (currentPageNumber + 1).toString();
+
+					// Update URL
+					const newUrl = new URL(window.location.href);
+					newUrl.searchParams.set("page", currentPageNumber.toString());
+					window.history.pushState({}, "", newUrl);
+
+					// Update counter
+					const totalLoaded = document.querySelectorAll("#posts-grid > *").length + 1; // +1 for featured
+					postsCounter.innerHTML = `Showing ${totalLoaded} of ${totalCount} posts`;
+
+					// Hide button if no more posts
+					if (!hasMore) {
+						form.style.display = "none";
+					}
+				}
+			} catch (error) {
+				console.error("Failed to load more posts:", error);
+				// Silent error handling - just restore button state
+			} finally {
+				// Restore button state
+				loadMoreBtn.disabled = false;
+				loadMoreText.textContent = "Load More Posts";
+			}
+		});
+	});
+</script>
+
+<style>
+	.gradient-element {
+		@apply relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#a2d4a0] to-[#aac887] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem];
+		clip-path: polygon(
+			74.1% 44.1%,
+			100% 61.6%,
+			97.5% 26.9%,
+			85.5% 0.1%,
+			80.7% 2%,
+			72.5% 32.5%,
+			60.2% 62.4%,
+			52.4% 68.1%,
+			47.5% 58.3%,
+			45.2% 34.5%,
+			27.5% 76.7%,
+			0.1% 64.9%,
+			17.9% 100%,
+			27.6% 76.8%,
+			76.1% 97.7%,
+			74.1% 44.1%
+		);
+	}
+
+	.article-overlay {
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: cover;
+	}
+
+	.article-overlay,
+	.article-overlay img {
+		border-radius: inherit;
+	}
+
+	.article-overlay.article-gradient-overlay {
+		background: linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%);
+	}
+
+	.article-overlay:before {
+		content: "";
+		border-radius: inherit;
+		filter: url(#article-noise-filter);
+		opacity: 0.5;
+		z-index: 10;
+		@apply absolute bottom-0 left-0 right-0 top-0 rounded-lg;
+	}
+
+	.line-clamp-3 {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+</style>

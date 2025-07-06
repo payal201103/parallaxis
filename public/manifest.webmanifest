@@ -1,0 +1,27 @@
+{
+	"theme_color": "#000000",
+	"background_color": "#ffffff",
+	"display": "standalone",
+	"scope": "/",
+	"start_url": "/",
+	"description": "End-to-End Digital Development Services to Bring Your Vision to Life - Parallaxis Innovations",
+	"name": "Parallaxis Innovations",
+	"short_name": "Parallaxis",
+	"icons": [
+		{
+			"src": "/favicon-32x32.png",
+			"sizes": "32x32",
+			"type": "image/png"
+		},
+		{
+			"src": "/android-chrome-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/android-chrome-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

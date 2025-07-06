@@ -1,0 +1,46 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+import Articles from "@components/blog/Articles.astro";
+
+const seo: AstroSeoProps = {
+	title: "Parallaxis Innovations Blog: Insights and Updates in Tech Industry",
+	description:
+		"Explore the Parallaxis Innovations Blog for the latest trends, tips, and insights in Tech Industry. Stay updated with our innovative digital solutions.",
+	canonical: "https://parallaxis.in/blog/",
+	openGraph: {
+		url: "https://parallaxis.in/blog",
+		title: "Parallaxis Innovations Blog: Insights and Updates in Tech Industry",
+		description:
+			"Stay informed with the latest in web design and SEO on the Parallaxis Innovations Blog. Expert advice, tips, and industry insights await you.",
+		images: [
+			{
+				url: "https://parallaxis.in/opengraph/social-og.jpg",
+				width: 1200,
+				height: 630,
+				alt: "Social open graph image of Parallaxis Innovations Blog",
+				type: "image/jpeg",
+			},
+			{
+				url: "https://parallaxis.in/opengraph/twitter-og.jpg",
+				width: 4096,
+				height: 4096,
+				alt: "Twitter open graph image of Parallaxis Innovations Blog",
+				type: "image/jpeg",
+			},
+			{ url: "https://parallaxis.in/opengraph/social-og.jpg" },
+			{ url: "https://parallaxis.in/opengraph/twitter-og.jpg" },
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+---
+
+<BaseLayout seo={seo}>
+	<Articles />
+</BaseLayout>

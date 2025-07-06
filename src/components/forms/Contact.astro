@@ -1,0 +1,241 @@
+---
+import Title from "@components/global/Title.astro";
+
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+---
+
+<section class="isolate px-6 py-24 sm:py-32 lg:px-8">
+	<div class="absolute inset-x-0 top-[-10rem] transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]" aria-hidden="true">
+		<div class="gradient-element"></div>
+	</div>
+	<div class="mx-auto">
+		<Title class="pb-10 pt-20 uppercase" title={t("contact.title")} subtitle={t("contact.subtitle")} />
+		<form id="contact-form" data-static-form-name="contact" class="mx-auto max-w-2xl pt-12 lg:pt-20">
+			<div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+				<div class="form-field sm:col-span-2">
+					<label for="firstName" class="form-label">{t("contact.firstName")}*</label>
+					<input type="text" name="firstName" id="firstName" autocomplete="first-name" required />
+				</div>
+				<div class="form-field sm:col-span-2">
+					<label for="lastName" class="form-label">{t("contact.lastName")}*</label>
+					<input type="text" name="lastName" id="lastName" autocomplete="last-name" required />
+				</div>
+				<div class="form-field sm:col-span-2">
+					<label for="email" class="form-label">{t("contact.email")}*</label>
+					<input type="email" name="email" id="email" autocomplete="email" required />
+				</div>
+				<div class="form-field sm:col-span-2">
+					<label for="company" class="form-label">{t("contact.company")}</label>
+					<input type="text" name="company" id="company" autocomplete="organization" />
+				</div>
+				<div class="form-field sm:col-span-2">
+					<label for="service" class="form-label">{t("contact.service") || "Service"}</label>
+					<select name="service" id="service" class="appearance-none pr-10">
+						<option value="" disabled selected>Select a service</option>
+						<option value="web-development">Web App Development</option>
+						<option value="mobile-development">Mobile App Development</option>
+						<option value="custom-software">Custom Software Development</option>
+						<option value="api-integration">API Integration</option>
+						<option value="ai-ml">AI/ML Development</option>
+						<option value="other">Other</option>
+					</select>
+				</div>
+				<div class="form-field sm:col-span-2">
+					<label for="message" class="form-label">{t("contact.message")}*</label>
+					<textarea name="message" id="message" rows="4" required></textarea>
+				</div>
+				<div class="flex gap-x-4 sm:col-span-2">
+					<label class="text-sm leading-6 text-gray-600" id="switch-1-label">
+						{t("contact.agree")}
+						<a href="/privacy" class="font-semibold text-slate-800">privacy policy</a>.
+					</label>
+				</div>
+			</div>
+			<div class="flex pt-10">
+				<div class="squircle-bg rounded-lg bg-zinc-900">
+					<button
+						type="submit"
+						id="submit-btn"
+						class="flex h-10 w-full max-w-52 flex-1 items-center justify-center px-4 py-2 text-xl text-slate-200 transition-all hover:text-white sm:w-auto md:font-bold lg:h-10">
+						<span id="submit-text">{t("contact.send")}</span>
+						<span id="loading-spinner" class="ml-2 hidden">
+							<svg class="h-4 w-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+								<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+								<path
+									class="opacity-75"
+									fill="currentColor"
+									d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+								</path>
+							</svg>
+						</span>
+					</button>
+				</div>
+			</div>
+			<!-- Status message -->
+			<div id="form-status" class="mt-4 hidden text-sm font-medium"></div>
+		</form>
+	</div>
+</section>
+
+<style>
+	.gradient-element {
+		@apply relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem];
+		clip-path: polygon(
+			74.1% 44.1%,
+			100% 61.6%,
+			97.5% 26.9%,
+			85.5% 0.1%,
+			80.7% 2%,
+			72.5% 32.5%,
+			60.2% 62.4%,
+			52.4% 68.1%,
+			47.5% 58.3%,
+			45.2% 34.5%,
+			27.5% 76.7%,
+			0.1% 64.9%,
+			17.9% 100%,
+			27.6% 76.8%,
+			76.1% 97.7%,
+			74.1% 44.1%
+		);
+	}
+
+	.form-field {
+		@apply block;
+	}
+
+	.form-label {
+		@apply flex pl-1 text-sm font-semibold leading-6 text-gray-900;
+	}
+
+	input,
+	textarea,
+	select {
+		@apply pointer-events-auto relative m-0 w-full cursor-text rounded-lg border-0 bg-slate-200 px-5 py-2 text-xl font-normal not-italic outline-none placeholder:text-gray-400 focus:ring-slate-500;
+	}
+
+	select {
+		@apply cursor-pointer;
+	}
+
+	.status-success {
+		@apply text-green-600;
+	}
+
+	.status-error {
+		@apply text-red-600;
+	}
+</style>
+
+<script>
+	// Form submission handler - calls N8N directly
+	async function submitForm(formData: Object) {
+		try {
+			const n8nUrl = import.meta.env.PUBLIC_N8N_URL;
+			if (!n8nUrl) {
+				throw new Error("N8N URL not configured");
+			}
+
+			const response = await fetch(n8nUrl, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(formData),
+			});
+
+			const data = await response.json();
+
+			if (!response.ok) {
+				throw new Error(data.error || "Form submission failed");
+			}
+
+			return data;
+		} catch (error) {
+			console.error("Form submission error:", error);
+			throw error;
+		}
+	}
+
+	// Form handling
+	document.addEventListener("DOMContentLoaded", function () {
+		const form = document.getElementById("contact-form") as HTMLFormElement;
+		const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
+		const submitText = document.getElementById("submit-text") as HTMLElement;
+		const loadingSpinner = document.getElementById("loading-spinner") as HTMLElement;
+		const statusDiv = document.getElementById("form-status") as HTMLElement;
+
+		if (!form || !submitBtn || !submitText || !loadingSpinner || !statusDiv) return;
+
+		form.addEventListener("submit", async function (e) {
+			e.preventDefault();
+
+			// Get form data
+			const formData = new FormData(form);
+			const firstName = formData.get("firstName") as string;
+			const lastName = formData.get("lastName") as string;
+			const email = formData.get("email") as string;
+			const service = formData.get("service") as string;
+			const company = formData.get("company") as string;
+			const message = formData.get("message") as string;
+
+			const data = {
+				fullName: `${firstName || ""} ${lastName || ""}`.trim(),
+				email: email || "",
+				service: service || "",
+				companyName: company || "",
+				message: message || "",
+				formType: "Lead Capture",
+			};
+
+			// Basic validation
+			if (!data.fullName || !data.email || !data.message) {
+				showStatus("Please fill in all required fields.", "error");
+				return;
+			}
+
+			// Set loading state
+			setLoadingState(true);
+			hideStatus();
+
+			try {
+				await submitForm(data);
+
+				// Success
+				showStatus("Message sent successfully!", "success");
+				form.reset();
+			} catch (error) {
+				// Error
+				showStatus("Failed to send message. Please try again.", "error");
+			} finally {
+				setLoadingState(false);
+			}
+		});
+
+		function setLoadingState(loading: boolean) {
+			if (loading) {
+				submitBtn.disabled = true;
+				submitText.classList.add("hidden");
+				loadingSpinner.classList.remove("hidden");
+			} else {
+				submitBtn.disabled = false;
+				submitText.classList.remove("hidden");
+				loadingSpinner.classList.add("hidden");
+			}
+		}
+
+		function showStatus(message: string, type: string) {
+			statusDiv.textContent = message;
+			statusDiv.className = `mt-4 text-sm font-medium status-${type}`;
+			statusDiv.classList.remove("hidden");
+		}
+
+		function hideStatus() {
+			statusDiv.classList.add("hidden");
+		}
+	});
+</script>
