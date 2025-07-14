@@ -6,7 +6,6 @@ import { Icon } from "astro-icon/components";
 
 export async function getStaticPaths() {
 	const projectsEntries = await getCollection("projects");
-	console.log("projectsEntries", projectsEntries);
 
 	return projectsEntries
 		.map((entry) => {

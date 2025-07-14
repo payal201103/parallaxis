@@ -25,20 +25,17 @@ export function validateSanityConfig(): boolean {
 // Helper function to get image URL
 export function getImageUrl(image: any): string {
 	if (!image?.asset) {
-		console.log("🚫 No image asset found:", image);
 		return "";
 	}
 
 	// If URL is already provided, use it
 	if (image.asset.url) {
-		console.log("✅ Using provided URL:", image.asset.url);
 		return image.asset.url;
 	}
 
 	// Handle asset reference format
 	if (image.asset._ref) {
 		const ref = image.asset._ref;
-		console.log("🔗 Processing image reference:", ref);
 
 		// Parse the reference format: image-{id}-{dimensions}-{format}
 		// Example: image-793def2b62667e40ce7b1353ab56fec22031f868-512x298-png
@@ -50,14 +47,12 @@ export function getImageUrl(image: any): string {
 			const format = parts[parts.length - 1]; // e.g., "png"
 
 			const generatedUrl = `https://cdn.sanity.io/images/${sanityConfig.projectId}/${sanityConfig.dataset}/${assetId}-${dimensions}.${format}`;
-			console.log("🖼️ Generated URL:", generatedUrl);
 			return generatedUrl;
 		} else {
 			console.error("❌ Invalid reference format:", ref);
 		}
 	}
 
-	console.log("❌ Could not generate image URL for:", image);
 	return "";
 }
 

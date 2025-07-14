@@ -159,7 +159,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
 		return posts
 			.filter((post: SanityPost) => post.slug?.current) // Only posts with valid slugs
 			.map((post: SanityPost) => {
-				console.log(`📄 Generated path for: /blog/${post.slug.current}`);
 				return {
 					params: {
 						slug: post.slug.current,
@@ -229,10 +228,6 @@ const frontmatter = {
 	tags: post.categories?.map((cat: SanityCategory) => cat.title) || [], // Convert categories to tags
 	link: undefined, // No external link for blog posts
 };
-
-// Debug logging
-console.log("🖼️ Blog View - mainImage data:", post.mainImage);
-console.log("🖼️ Blog View - Generated image URL:", frontmatter.image.source);
 
 // SEO configuration
 const seo: AstroSeoProps = {

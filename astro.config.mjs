@@ -4,6 +4,8 @@ import tailwind from "@astrojs/tailwind";
 import icon from "astro-icon";
 import { defineConfig } from "astro/config";
 
+import node from "@astrojs/node";
+
 // https://astro.build/config
 export default defineConfig({
 	vite: {
@@ -13,22 +15,27 @@ export default defineConfig({
 			},
 		},
 	},
+
 	site: "https://parallaxis.in",
+
 	i18n: {
 		defaultLocale: "en",
 		locales: ["en"],
 	},
+
 	markdown: {
 		drafts: true,
 		shikiConfig: {
 			theme: "css-variables",
 		},
 	},
+
 	shikiConfig: {
 		wrap: true,
 		skipInline: false,
 		drafts: true,
 	},
+
 	integrations: [
 		tailwind({
 			applyBaseStyles: false,
@@ -37,4 +44,12 @@ export default defineConfig({
 		mdx(),
 		icon(),
 	],
+
+	experimental: {
+		session: true,
+	},
+
+	adapter: node({
+		mode: "standalone",
+	}),
 });

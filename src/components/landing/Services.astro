@@ -1,16 +1,16 @@
 ---
-import { Image } from "astro:assets";
-import advertisingSvg from "@assets/images/services/advertising.svg?raw";
 import designSvg from "@assets/images/services/creative-designer-doing-multitasking.svg?raw";
 import mobileSvg from "@assets/images/services/mobile-app-ui-ux-design.svg?raw";
 import seoSvg from "@assets/images/services/seo-link-building.svg?raw";
 import websiteSvg from "@assets/images/services/website-ui-ux-development.svg?raw";
-import hireDevSvg from "@assets/images/services/undraw_programming_65t2.svg?raw";
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import cloudSvg from "@assets/images/services/cloud-1.svg?raw";
+import cmsSvg from "@assets/images/services/cms-1.svg?raw";
+import ecommSvg from "@assets/images/services/e-commerce-1.svg?raw";
+import appSvg from "@assets/images/services/mobile-app-2.svg?raw";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 
 const { class: className } = Astro.props;
 
@@ -18,7 +18,7 @@ const points = [
 	{
 		title: t("service.hire-dev"),
 		content: t("service.hire-dev.content"),
-		image: hireDevSvg,
+		image: seoSvg,
 	},
 	{
 		title: t("service.websites"),
@@ -33,12 +33,12 @@ const points = [
 	{
 		title: t("service.saas"),
 		content: t("service.saas.content"),
-		image: seoSvg,
+		image: appSvg,
 	},
 	{
 		title: t("service.e-comm"),
 		content: t("service.e-comm.content"),
-		image: advertisingSvg,
+		image: ecommSvg,
 	},
 	{
 		title: t("service.uiux"),
@@ -48,12 +48,12 @@ const points = [
 	{
 		title: t("service.cms"),
 		content: t("service.cms.content"),
-		image: websiteSvg,
+		image: cmsSvg,
 	},
 	{
 		title: t("service.cloud"),
 		content: t("service.cloud.content"),
-		image: seoSvg,
+		image: cloudSvg,
 	},
 ];
 ---
@@ -68,7 +68,7 @@ const points = [
 			points.map(({ title, content, image }) => (
 				<div class="point flex h-screen w-full flex-col items-center justify-center gap-x-20 gap-y-12 p-16 pr-0 md:flex-row lg:gap-x-40">
 					<div class="hidden w-full max-w-80 lg:block">
-						<Fragment set:html={image} class="" />
+						<Fragment set:html={image} class="w-full" />
 					</div>
 					<article class="flex flex-col gap-14">
 						<h3 class="faq font-display text-4xl uppercase md:text-5xl lg:text-6xl">{title}</h3>
