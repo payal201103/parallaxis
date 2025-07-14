@@ -56,15 +56,15 @@ export const server = {
 
 				// Query for posts
 				const postsQuery = `*[_type == "post"] | order(publishedAt desc) [${start}...${end}] {
-          title, 
-          slug, 
-          categories[]->{ title, _id },
-          mainImage{ asset->{ _id, url }, alt },
-          body, 
-          publishedAt,
-          "authorName": author->name,
-          "authorImage": author->image.asset->url
-        }`;
+					title, 
+					slug, 
+					categories[]->{ title, _id },
+					mainImage{ asset->{ _id, url }, alt },
+					body, 
+					publishedAt,
+					"authorName": author->name,
+					"authorImage": author->image.asset->url
+				}`;
 
 				const totalCountQuery = `count(*[_type == "post"])`;
 

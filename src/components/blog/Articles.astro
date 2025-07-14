@@ -1,12 +1,11 @@
 ---
 import Entry from "@/components/blog/Entry.astro";
 import Title from "@components/global/Title.astro";
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
 import { actions } from "astro:actions";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 
 // Sanity configuration
 const SANITY_PROJECT_ID = import.meta.env.SANITY_PROJECT_ID;

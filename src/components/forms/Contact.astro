@@ -1,11 +1,10 @@
 ---
 import Title from "@components/global/Title.astro";
 
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 ---
 
 <section class="isolate px-6 py-24 sm:py-32 lg:px-8">
