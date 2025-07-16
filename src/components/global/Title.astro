@@ -1,13 +1,156 @@
 ---
-const { title, subtitle, class: className } = Astro.props;
+// src/components/global/Title.astro
+interface Props {
+	title: string;
+	subtitle?: string;
+	description?: string;
+	class?: string;
+	titleClass?: string;
+	center?: boolean;
+	animated?: boolean;
+}
+
+const { title, subtitle, description, class: className, titleClass, center = true, animated = true } = Astro.props;
+
+// Split title into lines if it contains a separator
+const titleLines = title.includes("|") ? title.split("|").map((line) => line.trim()) : [title];
+
+// Generate unique ID for this title instance
+const titleId = `title-${Math.random().toString(36).substr(2, 9)}`;
 ---
 
-<div class:list={["flex md:justify-center", className]}>
+<div class:list={["flex", center ? "md:justify-center" : "", "text-center md:text-left", className]} id={titleId} data-animated={animated}>
 	<div class="inline-flex flex-col gap-4">
-		<div class="inline-flex items-center gap-4">
-			<div class="hidden h-1 w-20 bg-black md:block"></div>
-			<span class="font-mono text-xs font-semibold uppercase tracking-wide" set:html={subtitle} />
+		{
+			subtitle && (
+				<div class="title-subtitle inline-flex items-center justify-center gap-4 md:justify-start">
+					<div class="hidden h-1 w-16 bg-stone-900 md:block" />
+					<span class="font-mono text-xs font-semibold uppercase tracking-wide text-stone-700" set:html={subtitle} />
+					<div class="hidden h-1 w-16 bg-stone-900 md:block" />
+				</div>
+			)
+		}
+
+		<div class="title-container">
+			{
+				titleLines.length > 1 ? (
+					<h1 class:list={["font-display text-5xl font-extrabold leading-tight sm:text-6xl md:text-7xl lg:text-8xl", titleClass]}>
+						{titleLines.map((line, index) => (
+							<span class={`title-line block ${index > 0 ? "text-stone-600" : "text-stone-900"}`}>{line}</span>
+						))}
+					</h1>
+				) : (
+					<h1
+						class:list={[
+							"font-display text-4xl font-extrabold leading-tight text-stone-900 sm:text-6xl md:text-7xl lg:text-8xl",
+							titleClass,
+						]}>
+						<span class="title-line block">{title}</span>
+					</h1>
+				)
+			}
 		</div>
-		<h1 class="font-display text-5xl font-extrabold sm:text-6xl md:text-7xl lg:text-8xl">{title}</h1>
+
+		{description && <p class="title-description mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-stone-600">{description}</p>}
 	</div>
 </div>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { SplitText } from "gsap/SplitText";
+
+	gsap.registerPlugin(ScrollTrigger, SplitText);
+
+	function initTitleAnimations() {
+		// Find all animated title components
+		const animatedTitles = document.querySelectorAll('[data-animated="true"]');
+
+		animatedTitles.forEach((titleContainer) => {
+			// Set initial visibility
+			gsap.set(titleContainer, { opacity: 1 });
+
+			// Split text animation for title lines
+			const titleLines = titleContainer.querySelectorAll(".title-line");
+			if (titleLines.length > 0) {
+				const titleSplit = new SplitText(titleLines, {
+					type: "lines",
+					linesClass: "split-line",
+				});
+
+				// Create timeline
+				const tl = gsap.timeline({
+					scrollTrigger: {
+						trigger: titleContainer,
+						start: "top 85%",
+						end: "bottom 20%",
+						toggleActions: "play none none reverse",
+					},
+				});
+
+				// Animate subtitle first
+				const subtitle = titleContainer.querySelector(".title-subtitle");
+				if (subtitle) {
+					tl.from(subtitle, {
+						opacity: 0,
+						y: 30,
+						duration: 0.8,
+						ease: "power3.out",
+					});
+				}
+
+				// Animate title lines
+				tl.from(
+					titleSplit.lines,
+					{
+						opacity: 0,
+						y: 100,
+						duration: 1,
+						ease: "power3.out",
+						stagger: 0.2,
+					},
+					subtitle ? "-=0.4" : "0"
+				);
+
+				// Animate description
+				const description = titleContainer.querySelector(".title-description");
+				if (description) {
+					tl.from(
+						description,
+						{
+							opacity: 0,
+							y: 30,
+							duration: 0.8,
+							ease: "power3.out",
+						},
+						"-=0.6"
+					);
+				}
+			}
+		});
+	}
+
+	// Initialize when DOM is ready
+	document.addEventListener("DOMContentLoaded", initTitleAnimations);
+
+	// Re-initialize on Astro page navigation
+	document.addEventListener("astro:page-load", initTitleAnimations);
+</script>
+
+<style>
+	/* Default state for animated titles */
+	.title-container .title-line {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.title-subtitle {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.title-description {
+		opacity: 1;
+		transform: translateY(0);
+	}
+</style>

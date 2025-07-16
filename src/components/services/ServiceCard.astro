@@ -1,0 +1,193 @@
+---
+// src/components/services/ServiceCard.astro
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+interface Props {
+	title: string;
+	description: string;
+	features: string[];
+	iconKey: string;
+	slug: string;
+	index: number;
+}
+
+const { title, description, features, iconKey, slug, index } = Astro.props;
+
+// Modern minimal icons that match your design system
+const getIcon = (iconKey: string) => {
+	const icons: { [key: string]: string } = {
+		code: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+		</svg>`,
+		mobile: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+		</svg>`,
+		cloud: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+		</svg>`,
+		design: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+		</svg>`,
+		ecommerce: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+		</svg>`,
+		waypoints: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+		</svg>`,
+		grid2plus: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+		</svg>`,
+		default: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+		</svg>`,
+	};
+	return icons[iconKey] || icons.default;
+};
+
+// Create clean, concise description
+const formatDescription = (desc: string) => {
+	if (desc.length <= 120) return desc;
+	return desc.substring(0, 120).trim() + "...";
+};
+
+// Generate gradient based on index for visual variety
+const getGradient = (index: number) => {
+	const gradients = [
+		"from-blue-500/10 to-purple-500/10",
+		"from-green-500/10 to-blue-500/10",
+		"from-purple-500/10 to-pink-500/10",
+		"from-orange-500/10 to-red-500/10",
+		"from-teal-500/10 to-green-500/10",
+		"from-indigo-500/10 to-blue-500/10",
+	];
+	return gradients[index % gradients.length];
+};
+---
+
+<article class="service-card group relative overflow-hidden" data-index={index}>
+	<!-- Background with gradient -->
+	<div class={`absolute inset-0 bg-gradient-to-br ${getGradient(index)} opacity-0 group-hover:opacity-100 transition-opacity duration-700`}></div>
+
+	<!-- Main card container -->
+	<div
+		class="relative flex h-full flex-col rounded-2xl border border-gray-200/50 bg-white/80 p-8 backdrop-blur-sm transition-all duration-500 group-hover:border-gray-300/50 group-hover:bg-white/90 group-hover:shadow-xl">
+		<!-- Top section with icon -->
+		<div class="mb-6">
+			<div
+				class="flex h-14 w-14 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-all duration-500 group-hover:scale-110 group-hover:bg-stone-900 group-hover:text-white">
+				<span set:html={getIcon(iconKey)} />
+			</div>
+		</div>
+
+		<!-- Content section -->
+		<div class="flex flex-1 flex-col">
+			<!-- Title -->
+			<h3 class="mb-3 font-display text-2xl font-bold leading-tight tracking-tight text-stone-900">
+				{
+					slug ? (
+						<a href={`/services/${slug}/`} class="transition-colors duration-300 hover:text-stone-700">
+							{title}
+						</a>
+					) : (
+						title
+					)
+				}
+			</h3>
+
+			<!-- Description -->
+			<p class="mb-6 flex-1 leading-relaxed text-stone-600">
+				{formatDescription(description)}
+			</p>
+
+			<!-- Features as subtle text -->
+			{
+				features && features.length > 0 && (
+					<div class="mb-6 opacity-70 transition-opacity duration-300 group-hover:opacity-100">
+						<div class="mb-2 text-xs font-medium uppercase tracking-widest text-stone-500">Specialties</div>
+						<div class="text-sm leading-relaxed text-stone-600">{features.slice(0, 3).join(" • ")}</div>
+					</div>
+				)
+			}
+		</div>
+
+		<!-- CTA section -->
+		<div class="mt-auto">
+			{
+				slug ? (
+					<a
+						href={`/services/${slug}/`}
+						class="group/link inline-flex items-center font-medium text-stone-900 transition-all duration-300 hover:text-stone-700">
+						<span class="relative">
+							Explore Service
+							<span class="absolute bottom-0 left-0 h-0.5 w-0 bg-stone-900 transition-all duration-300 group-hover/link:w-full" />
+						</span>
+						<svg
+							class="ml-2 h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+						</svg>
+					</a>
+				) : (
+					<span class="font-medium text-stone-500">Coming Soon</span>
+				)
+			}
+		</div>
+
+		<!-- Decorative elements -->
+		<div class="absolute right-4 top-4 h-2 w-2 rounded-full bg-stone-300 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
+		<div class="absolute bottom-4 left-4 h-1 w-1 rounded-full bg-stone-300 opacity-0 transition-opacity duration-700 group-hover:opacity-100">
+		</div>
+	</div>
+</article>
+
+<style>
+	.service-card {
+		height: 420px;
+		transform-style: preserve-3d;
+	}
+
+	.service-card::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+		border-radius: 1rem;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+		pointer-events: none;
+		z-index: 1;
+	}
+
+	.service-card:hover::before {
+		opacity: 1;
+	}
+
+	/* Animation delays for staggered effects */
+	.service-card[data-index="0"] {
+		animation-delay: 0ms;
+	}
+	.service-card[data-index="1"] {
+		animation-delay: 100ms;
+	}
+	.service-card[data-index="2"] {
+		animation-delay: 200ms;
+	}
+	.service-card[data-index="3"] {
+		animation-delay: 300ms;
+	}
+	.service-card[data-index="4"] {
+		animation-delay: 400ms;
+	}
+	.service-card[data-index="5"] {
+		animation-delay: 500ms;
+	}
+</style>

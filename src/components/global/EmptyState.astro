@@ -1,0 +1,27 @@
+---
+import { Icon } from "astro-icon/components";
+
+export interface Props {
+	title?: string;
+	message?: string;
+	icon?: string;
+	class?: string;
+}
+
+const {
+	title = "Nothing to see here…",
+	message = "Check back later for fresh content.",
+	icon = "mdi:package-variant-closed",
+	class: extraClass = "",
+} = Astro.props;
+---
+
+<div
+	class:list={[
+		"flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-gray-50 p-6 text-center text-gray-600 shadow-sm",
+		extraClass,
+	]}>
+	<Icon name={icon} class="mb-3 h-10 w-10 text-gray-400" />
+	<h3 class="text-lg font-semibold">{title}</h3>
+	<p class="mt-1 text-sm text-gray-500">{message}</p>
+</div>

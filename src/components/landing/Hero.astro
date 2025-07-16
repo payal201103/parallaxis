@@ -1,10 +1,9 @@
 ---
 import LinkBlend from "@components/global/LinkBlend.astro";
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 ---
 
 <section id="hero" class="section home-dark-section hero min-h-screen">
@@ -13,7 +12,7 @@ const translatePath = useTranslatedPath(lang);
 			<div class="flex justify-center">
 				<h1 class="text-center font-display text-5xl font-extrabold uppercase sm:text-7xl md:text-8xl lg:text-9xl">
 					<span>{t("hero.title.main")}</span>
-					<span class="rotator relative inline-flex h-20 w-full justify-center md:h-24 lg:h-20 md:text-5xl text-3xl">
+					<span class="rotator relative inline-flex h-20 w-full justify-center text-3xl md:h-24 md:text-5xl lg:h-20">
 						<span>{t("hero.title.1")}</span><span>{t("hero.title.2")}</span><span>{t("hero.title.3")}</span><span>
 							{t("hero.title.4")}
 						</span><span>{t("hero.title.1")}</span>
@@ -29,7 +28,7 @@ const translatePath = useTranslatedPath(lang);
 						<a
 							class="flex h-10 w-full max-w-52 flex-1 items-center justify-center px-4 py-2 text-xl text-slate-200 transition-all hover:text-white sm:w-auto md:font-bold lg:h-10"
 							aria-label="Contact Page"
-							href={translatePath("/contact/")}>
+							href={"/contact/"}>
 							{t("contact")}
 						</a>
 					</div>

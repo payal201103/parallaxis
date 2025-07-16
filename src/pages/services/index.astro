@@ -1,0 +1,38 @@
+---
+// src/pages/services/index.astro
+import ServicesShowcase from "@/components/services/ServicesShowcase.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+
+const seo: AstroSeoProps = {
+	title: "Professional Development Services - Parallaxis Innovations",
+	description:
+		"Explore our comprehensive range of development services including web development, mobile apps, SaaS solutions, and more. Expert solutions tailored to your business needs.",
+	canonical: "https://parallaxis.in/services/",
+	openGraph: {
+		url: "https://parallaxis.in/services/",
+		title: "Professional Development Services - Parallaxis Innovations",
+		description:
+			"Discover our full suite of development services from web and mobile applications to cloud solutions and UI/UX design. Transform your business with our expert solutions.",
+		images: [
+			{
+				url: "https://parallaxis.in/opengraph/social-og.jpg",
+				width: 1200,
+				height: 630,
+				alt: "Parallaxis Innovations Services",
+				type: "image/jpeg",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+---
+
+<BaseLayout seo={seo}>
+	<ServicesShowcase />
+</BaseLayout>

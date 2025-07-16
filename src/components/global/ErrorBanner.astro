@@ -1,0 +1,27 @@
+---
+import { Icon } from "astro-icon/components";
+
+export interface Props {
+	title?: string;
+	message?: string;
+	icon?: string;
+	class?: string;
+}
+
+const {
+	title = "Something went wrong",
+	message = "We couldn’t load the requested data.",
+	icon = "mdi:alert-circle-outline",
+	class: extraClass = "",
+} = Astro.props;
+---
+
+<div
+	class:list={[
+		"flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-800 shadow-sm",
+		extraClass,
+	]}>
+	<Icon name={icon} class="mb-3 h-10 w-10 text-red-500" />
+	<h3 class="text-lg font-semibold">{title}</h3>
+	<p class="mt-1 text-sm text-red-600">{message}</p>
+</div>

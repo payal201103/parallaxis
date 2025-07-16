@@ -1,0 +1,45 @@
+---
+import { fetchAllCategoriesWithTechnologies, type TransformedTechnologyCategory } from "@/lib/technologies";
+import Title from "@components/global/Title.astro";
+import FloatingBlobs from "./FloatingBlobs.astro";
+import CategorySection from "./CategorySection.astro";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
+import ErrorBanner from "@components/global/ErrorBanner.astro";
+import EmptyState from "@components/global/EmptyState.astro";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+let technologiesData = [] as TransformedTechnologyCategory[];
+let error = null;
+try {
+	technologiesData = await fetchAllCategoriesWithTechnologies();
+} catch (e) {
+	console.error(e);
+	error = "Failed to load technologies";
+}
+---
+
+<section class="relative min-h-screen overflow-hidden bg-gray-50">
+	<FloatingBlobs />
+
+	<div class="relative z-10 mx-auto max-w-7xl px-4">
+		<div class="pb-10 pt-20">
+			<Title
+				title="Technologies"
+				subtitle="Our Tech Stack"
+				description="Explore the cutting-edge technologies we use to build innovative solutions."
+				center={true}
+				animated={true}
+			/>
+		</div>
+
+		{error && <ErrorBanner title="Error loading technologies" message={error} />}
+		{!error && technologiesData.length === 0 && <EmptyState title="No technologies found" message="We’re still populating this list." />}
+		{!error && technologiesData.map((cat, idx) => <CategorySection category={cat} index={idx} />)}
+	</div>
+</section>
+
+<style>
+	/* nothing special here anymore */
+</style>

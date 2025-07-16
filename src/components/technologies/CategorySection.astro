@@ -1,0 +1,46 @@
+---
+import type { Technology } from "@/lib/technologies";
+import TechCard from "./TechCard.astro";
+
+const { category, index } = Astro.props;
+---
+
+<div class="category-section mb-20 sm:mb-28" data-category-index={index}>
+	<header class="mb-12 text-center">
+		<h2 class="bg-gradient-to-r from-indigo-500 to-purple-600 bg-clip-text font-display text-3xl font-bold text-transparent sm:text-5xl">
+			{category.title}
+		</h2>
+		<div class="category-underline mx-auto mt-3 h-1 w-16 origin-center scale-x-0 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600">
+		</div>
+	</header>
+
+	{
+		category.technologies?.length ? (
+			<div class="technologies-grid">
+				{category.technologies.map((tech: Technology, techIndex: number) => (
+					<TechCard tech={tech} index={techIndex} />
+				))}
+			</div>
+		) : (
+			<p class="text-center italic text-gray-400">No technologies in this category</p>
+		)
+	}
+</div>
+
+<script>
+	import { animateCategorySection } from "@/lib/animations/animateOnScroll";
+	document.querySelectorAll<HTMLElement>(".category-section").forEach(animateCategorySection);
+</script>
+
+<style>
+	.technologies-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 1.5rem;
+	}
+	@media (min-width: 768px) {
+		.technologies-grid {
+			grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		}
+	}
+</style>

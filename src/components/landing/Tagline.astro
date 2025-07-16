@@ -1,11 +1,10 @@
 ---
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
 
 const { class: className } = Astro.props;
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 ---
 
 <!-- The best thing? It's all in one -->
@@ -75,7 +74,7 @@ const translatePath = useTranslatedPath(lang);
 				{
 					drawSVG: "100%",
 				},
-				"<",
+				"<"
 			)
 			.to(
 				"#tagline-arrow",
@@ -83,7 +82,7 @@ const translatePath = useTranslatedPath(lang);
 					opacity: 1,
 					duration: 0.1,
 				},
-				"<",
+				"<"
 			)
 			.to(
 				"#tagline-arrow",
@@ -95,7 +94,7 @@ const translatePath = useTranslatedPath(lang);
 						autoRotate: 30,
 					},
 				},
-				0,
+				0
 			);
 
 		const split = new SplitText("#services-tagline", { type: "lines" });

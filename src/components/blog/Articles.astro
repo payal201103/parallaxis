@@ -122,7 +122,13 @@ try {
 			</filter>
 		</svg>
 
-		<Title title={t("blog.title")} subtitle={t("blog.subtitle")} class="pb-10 pt-20 uppercase" />
+		<Title
+			title="Blog | Insights"
+			subtitle="Latest Updates"
+			description="Dive into our latest thoughts, insights, and discoveries in the world of technology and innovation."
+			animated={true}
+			class="pb-10 pt-20"
+		/>
 
 		{
 			allPosts.length === 0 && !error && (

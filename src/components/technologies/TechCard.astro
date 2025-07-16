@@ -1,0 +1,40 @@
+---
+import { Icon } from "astro-icon/components";
+export interface Props {
+	tech: any;
+	index: number;
+}
+const { tech, index } = Astro.props;
+---
+
+<div class="tech-card group" data-tech-index={index}>
+	<div class="card-inner">
+		<div class="icon-box">
+			{tech.iconName ? <Icon name={tech.iconName} class="h-9 w-9" /> : <span class="text-xl font-bold">{tech.name?.charAt(0)}</span>}
+		</div>
+		<p class="mt-2 text-center font-semibold text-gray-800">{tech.name}</p>
+	</div>
+</div>
+
+<style>
+	.tech-card {
+		height: 180px;
+		perspective: 600px;
+		cursor: pointer;
+	}
+	.card-inner {
+		@apply flex h-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-md transition-all duration-300;
+	}
+	.group:hover .card-inner {
+		@apply border-indigo-300 shadow-xl;
+	}
+	.icon-box {
+		@apply flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-purple-50;
+	}
+</style>
+
+<script>
+	import { useMagnetic } from "@/lib/animations/useMagnetic";
+	// @ts-ignore
+	document.querySelectorAll(".tech-card").forEach(useMagnetic);
+</script>

@@ -107,16 +107,16 @@ function renderPortableText(blocks: any[]): string {
 					if (!imageUrl) return "";
 
 					return `
-          <figure class="my-8">
-            <img 
-              src="${imageUrl}" 
-              alt="${block.alt || ""}" 
-              class="w-full rounded-lg shadow-lg"
-              loading="lazy"
-            />
-            ${block.alt ? `<figcaption class="text-center text-sm text-gray-600 mt-2">${block.alt}</figcaption>` : ""}
-          </figure>
-        `;
+						<figure class="my-8">
+							<img 
+							src="${imageUrl}" 
+							alt="${block.alt || ""}" 
+							class="w-full rounded-lg shadow-lg"
+							loading="lazy"
+							/>
+							${block.alt ? `<figcaption class="text-center text-sm text-gray-600 mt-2">${block.alt}</figcaption>` : ""}
+						</figure>
+					`;
 
 				default:
 					return "";
@@ -135,25 +135,25 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 		// Fetch all posts from Sanity (keep raw mainImage data)
 		const query = `*[_type == "post" && defined(slug.current)] {
-      slug,
-      title,
-      excerpt,
-      publishedAt,
-      mainImage,
-      author-> {
-        name,
-        slug,
-        image,
-        bio
-      },
-      categories[]-> {
-        title,
-        slug
-      },
-      body,
-      "authorName": author->name,
-      "authorImage": author->image.asset->url
-    }`;
+			slug,
+			title,
+			excerpt,
+			publishedAt,
+			mainImage,
+			author-> {
+				name,
+				slug,
+				image,
+				bio
+			},
+			categories[]-> {
+				title,
+				slug
+			},
+			body,
+			"authorName": author->name,
+			"authorImage": author->image.asset->url
+		}`;
 
 		const posts: SanityPost[] = await sanityFetch(query);
 		return posts
