@@ -8,9 +8,9 @@ const { tech, index } = Astro.props;
 ---
 
 <div class="tech-card group" data-tech-index={index}>
-	<div class="card-inner">
+	<div class="card-inner gap-3">
 		<div class="icon-box">
-			{tech.iconName ? <Icon name={tech.iconName} class="h-9 w-9" /> : <span class="text-xl font-bold">{tech.name?.charAt(0)}</span>}
+			{tech.iconName ? <Icon name={tech.iconName} class="h-12 w-12" /> : <span class="text-xl font-bold">{tech.name?.charAt(0)}</span>}
 		</div>
 		<p class="mt-2 text-center font-semibold text-gray-800">{tech.name}</p>
 	</div>
@@ -20,7 +20,6 @@ const { tech, index } = Astro.props;
 	.tech-card {
 		height: 180px;
 		perspective: 600px;
-		cursor: pointer;
 	}
 	.card-inner {
 		@apply flex h-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-md transition-all duration-300;

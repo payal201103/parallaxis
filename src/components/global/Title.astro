@@ -1,5 +1,4 @@
 ---
-// src/components/global/Title.astro
 interface Props {
 	title: string;
 	subtitle?: string;
@@ -10,7 +9,7 @@ interface Props {
 	animated?: boolean;
 }
 
-const { title, subtitle, description, class: className, titleClass, center = true, animated = true } = Astro.props;
+const { title, subtitle, description, class: className, titleClass, center = true, animated = false } = Astro.props;
 
 // Split title into lines if it contains a separator
 const titleLines = title.includes("|") ? title.split("|").map((line) => line.trim()) : [title];
@@ -34,17 +33,13 @@ const titleId = `title-${Math.random().toString(36).substr(2, 9)}`;
 		<div class="title-container">
 			{
 				titleLines.length > 1 ? (
-					<h1 class:list={["font-display text-5xl font-extrabold leading-tight sm:text-6xl md:text-7xl lg:text-8xl", titleClass]}>
+					<h1 class:list={["font-display text-5xl font-bold leading-tight sm:text-6xl md:text-7xl lg:text-8xl", titleClass]}>
 						{titleLines.map((line, index) => (
 							<span class={`title-line block ${index > 0 ? "text-stone-600" : "text-stone-900"}`}>{line}</span>
 						))}
 					</h1>
 				) : (
-					<h1
-						class:list={[
-							"font-display text-4xl font-extrabold leading-tight text-stone-900 sm:text-6xl md:text-7xl lg:text-8xl",
-							titleClass,
-						]}>
+					<h1 class:list={["font-display text-4xl leading-tight text-stone-900 sm:text-6xl md:text-7xl lg:text-8xl", titleClass]}>
 						<span class="title-line block">{title}</span>
 					</h1>
 				)
@@ -63,94 +58,100 @@ const titleId = `title-${Math.random().toString(36).substr(2, 9)}`;
 	gsap.registerPlugin(ScrollTrigger, SplitText);
 
 	function initTitleAnimations() {
-		// Find all animated title components
 		const animatedTitles = document.querySelectorAll('[data-animated="true"]');
+		if (animatedTitles.length === 0) return;
 
 		animatedTitles.forEach((titleContainer) => {
-			// Set initial visibility
-			gsap.set(titleContainer, { opacity: 1 });
+			// Only set initial states for animated titles
+			gsap.set(titleContainer.querySelectorAll(".title-line, .title-subtitle, .title-description"), {
+				opacity: 1,
+				y: 0,
+			});
 
-			// Split text animation for title lines
 			const titleLines = titleContainer.querySelectorAll(".title-line");
-			if (titleLines.length > 0) {
-				const titleSplit = new SplitText(titleLines, {
-					type: "lines",
-					linesClass: "split-line",
+			if (titleLines.length === 0) return;
+
+			const titleSplit = new SplitText(titleLines, {
+				type: "lines",
+				linesClass: "split-line",
+			});
+
+			const tl = gsap.timeline({
+				scrollTrigger: {
+					trigger: titleContainer,
+					start: "top 90%",
+					end: "bottom 10%",
+					toggleActions: "play none none none",
+				},
+			});
+
+			const subtitle = titleContainer.querySelector(".title-subtitle");
+			if (subtitle) {
+				tl.to(subtitle, {
+					opacity: 1,
+					y: 0,
+					duration: 0.5,
+					ease: "power2.out",
 				});
+			}
 
-				// Create timeline
-				const tl = gsap.timeline({
-					scrollTrigger: {
-						trigger: titleContainer,
-						start: "top 85%",
-						end: "bottom 20%",
-						toggleActions: "play none none reverse",
-					},
-				});
+			tl.to(
+				titleSplit.lines,
+				{
+					opacity: 1,
+					y: 0,
+					duration: 0.6,
+					ease: "power2.out",
+					stagger: 0.1,
+				},
+				subtitle ? "-=0.3" : "0"
+			);
 
-				// Animate subtitle first
-				const subtitle = titleContainer.querySelector(".title-subtitle");
-				if (subtitle) {
-					tl.from(subtitle, {
-						opacity: 0,
-						y: 30,
-						duration: 0.8,
-						ease: "power3.out",
-					});
-				}
-
-				// Animate title lines
-				tl.from(
-					titleSplit.lines,
+			const description = titleContainer.querySelector(".title-description");
+			if (description) {
+				tl.to(
+					description,
 					{
-						opacity: 0,
-						y: 100,
-						duration: 1,
-						ease: "power3.out",
-						stagger: 0.2,
+						opacity: 1,
+						y: 0,
+						duration: 0.5,
+						ease: "power2.out",
 					},
-					subtitle ? "-=0.4" : "0"
+					"-=0.4"
 				);
-
-				// Animate description
-				const description = titleContainer.querySelector(".title-description");
-				if (description) {
-					tl.from(
-						description,
-						{
-							opacity: 0,
-							y: 30,
-							duration: 0.8,
-							ease: "power3.out",
-						},
-						"-=0.6"
-					);
-				}
 			}
 		});
 	}
 
-	// Initialize when DOM is ready
-	document.addEventListener("DOMContentLoaded", initTitleAnimations);
-
-	// Re-initialize on Astro page navigation
-	document.addEventListener("astro:page-load", initTitleAnimations);
+	// Initialize only if animations are needed
+	if (document.querySelector('[data-animated="true"]')) {
+		document.addEventListener("DOMContentLoaded", initTitleAnimations);
+		document.addEventListener("astro:page-load", initTitleAnimations);
+	}
 </script>
 
 <style>
-	/* Default state for animated titles */
-	.title-container .title-line {
-		opacity: 1;
-		transform: translateY(0);
+	/* Ensure initial states are hidden only for animated elements */
+	[data-animated="true"] .title-line,
+	[data-animated="true"] .title-subtitle,
+	[data-animated="true"] .title-description {
+		opacity: 0;
+		transform: translateY(20px);
 	}
 
-	.title-subtitle {
-		opacity: 1;
-		transform: translateY(0);
+	/* Non-animated elements are fully visible by default */
+	[data-animated="false"] .title-line,
+	[data-animated="false"] .title-subtitle,
+	[data-animated="false"] .title-description {
+		opacity: 1 !important;
+		transform: translateY(0) !important;
 	}
 
-	.title-description {
+	/* Base styles for title lines */
+	.title-line {
 		opacity: 1;
-		transform: translateY(0);
+		transition:
+			opacity 0.3s ease,
+			transform 0.3s ease;
 	}
 </style>

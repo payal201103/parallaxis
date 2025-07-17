@@ -1,0 +1,509 @@
+---
+import clsx from "clsx";
+import type { GetStaticPaths } from "astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { fetchAllTechnologies, type TransformedTechnology } from "@/lib/technologies";
+import { Icon } from "astro-icon/components";
+import { getLangFromUrl, useTranslations } from "@i18n/utils";
+import BentoGrid from "@/components/technologies/BentoGrid.astro";
+import WhyChooseParallaxis from "@/components/technologies/WhyChooseParallaxis.astro";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	try {
+		const technologies = await fetchAllTechnologies();
+
+		return technologies
+			.filter((tech) => tech.slug && tech.features && tech.features.length > 0)
+			.map((tech) => ({
+				params: { slug: tech.slug },
+				props: { technology: tech },
+			}));
+	} catch (error) {
+		console.error("❌ Error fetching technologies for static paths:", error);
+		return [];
+	}
+};
+
+type Props = { technology: TransformedTechnology };
+
+const { technology } = Astro.props;
+
+if (!technology) {
+	return Astro.redirect("/404");
+}
+
+const bentoFeatures =
+	technology.features?.map((feature, index) => ({
+		title: feature.title,
+		description: feature.description,
+		id: `feature-${index}`,
+		priority: index === 0 ? "high" : index === technology.features.length - 1 ? "medium" : "low",
+		category: technology.categories[index % technology.categories.length]?.title || "Service",
+	})) || [];
+
+const seo: AstroSeoProps = {
+	title: `${technology.name} - Technology Stack | Parallaxis Innovations`,
+	description: `Learn about ${technology.name} - ${technology.description || `one of the cutting-edge technologies we use at Parallaxis Innovations.`}`,
+	canonical: `https://parallaxis.in/technologies/${technology.slug}/`,
+	openGraph: {
+		url: `https://parallaxis.in/technologies/${technology.slug}/`,
+		title: `${technology.name} - Technology Stack`,
+		description: technology.description || `Discover how we leverage ${technology.name} to build innovative solutions.`,
+		images: [
+			{
+				url: `https://parallaxis.in/opengraph/technology-${technology.slug}.jpg`,
+				width: 1200,
+				height: 630,
+				alt: `${technology.name} technology page`,
+				type: "image/jpeg",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+---
+
+<BaseLayout seo={seo}>
+	<section class="section technology-hero relative min-h-screen bg-slate-100 text-stone-900">
+		<div class="absolute inset-x-0 top-[-10rem] transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]" aria-hidden="true">
+			<div class="gradient-element"></div>
+		</div>
+
+		<div class="col-span-12 mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-8 py-24 md:px-12 lg:px-32">
+			<div class="tech-icon-hero mb-8 flex justify-center">
+				<div class="tech-icon-wrapper-hero squircle-bg">
+					<Icon name={technology.iconName} class="tech-icon-large" />
+				</div>
+			</div>
+
+			<div class="technology-title-container mb-6 flex justify-center">
+				<h1
+					class="technology-title shimmer-text text-center font-display text-5xl font-extrabold uppercase sm:text-6xl md:text-7xl lg:text-8xl">
+					{technology.name}
+				</h1>
+			</div>
+
+			<div class="technology-description-container mx-auto mb-8 max-w-3xl text-center">
+				<p class="technology-description fade-slide-text font-mono text-lg lg:text-xl">
+					{technology.description}
+				</p>
+			</div>
+
+			{
+				technology.categories.length > 0 && (
+					<div class="tech-categories mb-12 flex flex-wrap justify-center gap-3">
+						Playwright{" "}
+						{technology.categories.map((category, index) => (
+							<span class="category-badge bounce-in" style={`animation-delay: ${index * 0.1}s`}>
+								{category.title}
+							</span>
+						))}
+					</div>
+				)
+			}
+
+			<div class="scroll-indicator flex justify-center">
+				<div class="pulse-indicator cursor-pointer">
+					<Icon name="tabler:arrow-down" class="h-6 w-6 text-stone-600" />
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{
+		bentoFeatures.length > 0 && (
+			<section class="section relative bg-slate-100 py-16 md:py-24">
+				<div class="col-span-12 mx-auto max-w-7xl px-8">
+					<div class="mb-16 text-center">
+						<div class="mb-4 flex justify-center">
+							<div class="expanding-line h-1 w-12 bg-stone-900" />
+						</div>
+						<span class="fade-up-text mb-4 font-mono text-xs font-semibold uppercase tracking-wide text-stone-600">Our Services</span>
+						<h2 class="services-title mt-2 font-display text-3xl font-bold text-stone-900 sm:text-4xl md:text-5xl">
+							<span class="highlight-text">{technology.name}</span> Development Services
+						</h2>
+					</div>
+
+					<BentoGrid features={bentoFeatures} animated={true} className="services-bento-grid" />
+				</div>
+			</section>
+		)
+	}
+
+	<WhyChooseParallaxis />
+
+	<section class="section relative bg-slate-100 py-24">
+		<div class="col-span-12 mx-auto max-w-7xl px-8 md:px-12 lg:px-32">
+			<div class="mb-16 text-center">
+				<h2 class="mb-6 font-display text-4xl font-extrabold md:text-5xl lg:text-6xl">
+					<span class="explore-text">Explore</span>
+					<span class="more-text">More</span>
+					<span class="technologies-text">Technologies</span>
+				</h2>
+				<p class="mx-auto max-w-2xl font-mono text-lg">Discover other cutting-edge technologies in our stack</p>
+			</div>
+
+			<div class="flex justify-center">
+				<div class="squircle-bg cta-button rounded-lg bg-zinc-900" data-cursor-hover data-cursor-parallax>
+					<a
+						href="/technologies"
+						class="group flex h-10 items-center justify-center gap-3 px-6 py-2 text-xl text-slate-200 transition-all hover:text-white md:font-bold lg:h-10">
+						<span>View All Technologies</span>
+						<Icon name="tabler:arrow-right" class="h-5 w-5 transition-transform group-hover:translate-x-1" />
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.gradient-element {
+		@apply relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#a2d4a0] to-[#aac887] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem];
+		clip-path: polygon(
+			74.1% 44.1%,
+			100% 61.6%,
+			97.5% 26.9%,
+			85.5% 0.1%,
+			80.7% 2%,
+			72.5% 32.5%,
+			60.2% 62.4%,
+			52.4% 68.1%,
+			47.5% 58.3%,
+			45.2% 34.5%,
+			27.5% 76.7%,
+			0.1% 64.9%,
+			17.9% 100%,
+			27.6% 76.8%,
+			76.1% 97.7%,
+			74.1% 44.1%
+		);
+	}
+
+	.tech-icon-wrapper-hero {
+		@apply flex h-24 w-24 items-center justify-center bg-stone-900 transition-all hover:rotate-6 hover:scale-105 md:h-32 md:w-32;
+		animation: iconFloat 3s ease-in-out infinite;
+	}
+
+	@keyframes iconFloat {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-10px) rotate(2deg);
+		}
+	}
+
+	.tech-icon-large {
+		@apply h-12 w-12 text-white md:h-16 md:w-16;
+	}
+
+	.shimmer-text {
+		background: linear-gradient(90deg, #1c1917 0%, #1c1917 40%, #d6d3d1 50%, #1c1917 60%, #1c1917 100%);
+		background-size: 200% 100%;
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		animation: shimmer 3s ease-in-out infinite;
+	}
+
+	@keyframes shimmer {
+		0% {
+			background-position: 200% 0;
+		}
+		100% {
+			background-position: -200% 0;
+		}
+	}
+
+	.fade-slide-text {
+		opacity: 0;
+		transform: translateY(20px);
+		animation: fadeSlideIn 1s ease-out 1s forwards;
+		white-space: normal;
+		max-width: 100%;
+		overflow: visible;
+	}
+
+	@keyframes fadeSlideIn {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.bounce-in {
+		@apply inline-flex items-center rounded-full border border-stone-300 bg-slate-50 px-3 py-1 font-mono text-sm font-medium uppercase tracking-widest text-stone-600;
+		animation: bounceIn 0.6s ease-out both;
+	}
+
+	@keyframes bounceIn {
+		0% {
+			opacity: 0;
+			transform: scale(0.3) translateY(20px);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.05) translateY(-5px);
+		}
+		70% {
+			transform: scale(0.9) translateY(2px);
+		}
+		100% {
+			opacity: 1;
+			transform: scale(1) translateY(0);
+		}
+	}
+
+	.pulse-indicator {
+		animation: pulse 2s ease-in-out infinite;
+	}
+
+	@keyframes pulse {
+		0%,
+		100% {
+			transform: translateY(0);
+			opacity: 1;
+		}
+		50% {
+			transform: translateY(-8px);
+			opacity: 0.7;
+		}
+	}
+
+	.expanding-line {
+		animation: expandLine 1s ease-out 0.5s both;
+		transform-origin: center;
+		transform: scaleX(0);
+	}
+
+	@keyframes expandLine {
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	.fade-up-text {
+		animation: fadeUp 0.8s ease-out 0.8s both;
+		opacity: 0;
+	}
+
+	@keyframes fadeUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.services-title {
+		animation: fadeInUp 0.8s ease-out 0.6s both;
+		opacity: 0;
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.highlight-text {
+		position: relative;
+		display: inline-block;
+	}
+
+	.highlight-text::after {
+		content: "";
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: 2px;
+		background: linear-gradient(90deg, #a2d4a0, #aac887);
+		animation: highlightGrow 1s ease-out 1.2s both;
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+
+	@keyframes highlightGrow {
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	.cta-button {
+		animation: ctaGlow 2s ease-in-out infinite alternate;
+	}
+
+	@keyframes ctaGlow {
+		from {
+			box-shadow: 0 0 20px rgba(39, 37, 33, 0.5);
+		}
+		to {
+			box-shadow: 0 0 30px rgba(39, 37, 33, 0.8);
+		}
+	}
+
+	.explore-text {
+		animation: slideInLeft 0.8s ease-out 0.2s both;
+	}
+
+	.more-text {
+		animation: slideInDown 0.8s ease-out 0.4s both;
+	}
+
+	.technologies-text {
+		animation: slideInRight 0.8s ease-out 0.6s both;
+	}
+
+	@keyframes slideInLeft {
+		from {
+			opacity: 0;
+			transform: translateX(-50px);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	@keyframes slideInDown {
+		from {
+			opacity: 0;
+			transform: translateY(-30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes slideInRight {
+		from {
+			opacity: 0;
+			transform: translateX(50px);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	.squircle {
+		--squircle-smooth: 1;
+		--squircle-radius: 10px;
+		border-radius: var(--squircle-radius);
+		mask-image: paint(squircle);
+	}
+
+	.squircle-bg {
+		--squircle-smooth: 1;
+		--squircle-radius: 10px;
+		background: #272521;
+		mask-image: paint(squircle);
+	}
+
+	.services-bento-grid {
+		margin-top: 2rem;
+	}
+
+	@media (max-width: 1024px) {
+		.fade-slide-text {
+			animation: fadeSlideIn 1s ease-out 0.8s forwards;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.fade-slide-text {
+			animation: fadeSlideIn 1s ease-out 0.6s forwards;
+		}
+	}
+</style>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
+	gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+	function initTechnologyDetailAnimations() {
+		// Scroll indicator functionality
+		const scrollIndicator = document.querySelector(".scroll-indicator");
+		if (scrollIndicator) {
+			scrollIndicator.addEventListener("click", () => {
+				const bentoSection = document.querySelector(".services-bento-grid");
+				if (bentoSection) {
+					gsap.to(window, {
+						duration: 0.8,
+						scrollTo: bentoSection,
+						ease: "power2.inOut",
+					});
+				}
+			});
+		}
+
+		// Enhanced section transitions
+		const sections = gsap.utils.toArray("section");
+		sections.forEach((section) => {
+			const elem = section as HTMLElement;
+			gsap.fromTo(
+				elem,
+				{
+					opacity: 0.8,
+				},
+				{
+					opacity: 1,
+					duration: 1,
+					scrollTrigger: {
+						trigger: elem,
+						start: "top 80%",
+						end: "bottom 20%",
+						toggleActions: "play none none reverse",
+					},
+				}
+			);
+		});
+
+		// Parallax effect for hero section
+		const heroSection = document.querySelector(".technology-hero");
+		if (heroSection) {
+			gsap.to(heroSection, {
+				yPercent: -50,
+				ease: "none",
+				scrollTrigger: {
+					trigger: heroSection,
+					start: "top top",
+					end: "bottom top",
+					scrub: 1,
+				},
+			});
+		}
+	}
+
+	// Initialize on page load
+	document.addEventListener("DOMContentLoaded", initTechnologyDetailAnimations);
+	document.addEventListener("astro:page-load", initTechnologyDetailAnimations);
+</script>

@@ -1,0 +1,53 @@
+<div class="cta-section opacity-0 mt-32 text-center">
+	<div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-stone-900 to-stone-800 p-12 text-white lg:p-16">
+		<div class="absolute inset-0 bg-gradient-to-br from-stone-800/50 to-stone-900/50"></div>
+		<div class="relative z-10">
+			<h2 class="mb-6 font-display text-4xl font-bold lg:text-5xl">Ready to Build Something Amazing?</h2>
+			<p class="mx-auto mb-8 max-w-2xl text-xl text-stone-300">Let's transform your vision into reality with our expert team.</p>
+
+			<div class="flex flex-col justify-center gap-4 sm:flex-row">
+				<a
+					href="/contact/"
+					class="inline-flex transform items-center justify-center rounded-full bg-white px-8 py-4 font-semibold text-stone-900 transition-all duration-300 hover:scale-105 hover:bg-stone-100">
+					Start Your Project
+					<svg class="ml-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+					</svg>
+				</a>
+				<a
+					href="/work/"
+					class="inline-flex transform items-center justify-center rounded-full border-2 border-white px-8 py-4 font-semibold text-white transition-all duration-300 hover:scale-105 hover:bg-white hover:text-stone-900">
+					View Our Work
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { SplitText } from "gsap/SplitText";
+
+	gsap.registerPlugin(ScrollTrigger, SplitText);
+
+	function initOrganizedServicesAnimation() {
+		// CTA animation
+		gsap.to(".cta-section", {
+			opacity: 1,
+			y: 0,
+			duration: 1,
+			ease: "power3.out",
+			scrollTrigger: {
+				trigger: ".cta-section",
+				start: "top 80%",
+				end: "bottom 20%",
+				toggleActions: "play none none reverse",
+			},
+		});
+	}
+
+	// Initialize
+	document.addEventListener("DOMContentLoaded", initOrganizedServicesAnimation);
+	document.addEventListener("astro:page-load", initOrganizedServicesAnimation);
+</script>

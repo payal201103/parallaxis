@@ -6,6 +6,7 @@ import { sanityFetch } from "./sanity-config";
 export interface Technology {
 	_id: string;
 	name: string;
+	slug: string;
 	iconName: string;
 	description: string;
 	features?: {
@@ -27,6 +28,7 @@ export interface TechnologyCategory {
 export interface TransformedTechnology {
 	id: string;
 	name: string;
+	slug: string;
 	iconName: string;
 	description: string;
 	features: {
@@ -51,6 +53,7 @@ export const technologyQueries = {
 	allTechnologies: `*[_type == "technology"] | order(name asc) {
 		_id,
 		name,
+		slug,
 		iconName,
 		description,
 		features,
@@ -67,6 +70,7 @@ export const technologyQueries = {
 		technologies[]-> {
 			_id,
 			name,
+			slug,
 			iconName,
 			description,
 			features
@@ -77,6 +81,21 @@ export const technologyQueries = {
 	technologyById: (id: string) => `*[_type == "technology" && _id == "${id}"][0] {
 		_id,
 		name,
+		slug,
+		iconName,
+		description,
+		features,
+		categories[]-> {
+			_id,
+			title
+		}
+	}`,
+
+	// Get single technology by slug
+	technologyBySlug: (slug: string) => `*[_type == "technology" && slug.current == "${slug}"][0] {
+		_id,
+		name,
+		slug,
 		iconName,
 		description,
 		features,
@@ -90,6 +109,7 @@ export const technologyQueries = {
 	technologiesByCategory: (categoryId: string) => `*[_type == "technology" && references("${categoryId}")] | order(name asc) {
 		_id,
 		name,
+		slug,
 		iconName,
 		description,
 		features
@@ -102,6 +122,7 @@ export const technologyQueries = {
 		technologies[]-> {
 			_id,
 			name,
+			slug,
 			iconName,
 			description,
 			features
@@ -112,6 +133,7 @@ export const technologyQueries = {
 	featuredTechnologies: `*[_type == "technology"] | order(name asc) [0...12] {
 		_id,
 		name,
+		slug,
 		iconName,
 		description,
 		features
@@ -123,6 +145,7 @@ export function transformTechnology(technology: Technology): TransformedTechnolo
 	return {
 		id: technology._id,
 		name: technology.name || "Unknown Technology",
+		slug: technology.slug || "",
 		iconName: technology.iconName || "ph:gear",
 		description: technology.description || "",
 		features: technology.features || [],
@@ -176,6 +199,17 @@ export async function fetchTechnologyById(id: string): Promise<TransformedTechno
 	}
 }
 
+// Fetch single technology by slug
+export async function fetchTechnologyBySlug(slug: string): Promise<TransformedTechnology | null> {
+	try {
+		const technology = await sanityFetch<Technology>(technologyQueries.technologyBySlug(slug));
+		return technology ? transformTechnology(technology) : null;
+	} catch (error) {
+		console.error("Error fetching technology by slug:", error);
+		throw error;
+	}
+}
+
 // Fetch technologies by category
 export async function fetchTechnologiesByCategory(categoryId: string): Promise<TransformedTechnology[]> {
 	try {
@@ -207,91 +241,4 @@ export async function fetchFeaturedTechnologies(): Promise<TransformedTechnology
 		console.error("Error fetching featured technologies:", error);
 		throw error;
 	}
-}
-
-// Icon mapping for technology cards
-export const technologyIconMap: { [key: string]: string } = {
-	// Frontend Technologies
-	react: "logos:react",
-	vue: "logos:vue",
-	angular: "logos:angular-icon",
-	svelte: "logos:svelte-icon",
-	nextjs: "logos:nextjs-icon",
-	nuxt: "logos:nuxt-icon",
-	astro: "logos:astro-icon",
-
-	// Backend Technologies
-	laravel: "logos:laravel",
-	nodejs: "logos:nodejs-icon",
-	express: "simple-icons:express",
-	fastify: "simple-icons:fastify",
-	nestjs: "logos:nestjs",
-	python: "logos:python",
-	django: "logos:django-icon",
-	flask: "simple-icons:flask",
-	fastapi: "simple-icons:fastapi",
-
-	// Databases
-	postgresql: "logos:postgresql",
-	mysql: "logos:mysql-icon",
-	mongodb: "logos:mongodb-icon",
-	redis: "logos:redis",
-	sqlite: "logos:sqlite",
-	firebase: "logos:firebase",
-	supabase: "logos:supabase-icon",
-
-	// Cloud & DevOps
-	aws: "logos:aws",
-	gcp: "logos:google-cloud",
-	azure: "logos:microsoft-azure",
-	docker: "logos:docker-icon",
-	kubernetes: "logos:kubernetes",
-	terraform: "logos:terraform-icon",
-	github: "logos:github-icon",
-	gitlab: "logos:gitlab",
-
-	// Languages
-	javascript: "logos:javascript",
-	typescript: "logos:typescript-icon",
-	go: "logos:go",
-	rust: "logos:rust",
-	java: "logos:java",
-	csharp: "logos:c-sharp",
-	php: "logos:php",
-
-    // CMS
-	webflow: "logos:webflow",
-	wordpress: "logos:wordpress-icon",
-
-	// Mobile
-	reactnative: "logos:react",
-	flutter: "logos:flutter",
-	swift: "logos:swift",
-	kotlin: "logos:kotlin",
-
-	// Tools & Others
-	vscode: "logos:visual-studio-code",
-	figma: "logos:figma",
-	photoshop: "logos:adobe-photoshop",
-	illustrator: "logos:adobe-illustrator",
-	git: "logos:git-icon",
-	webpack: "logos:webpack",
-	vite: "logos:vitejs",
-	tailwind: "logos:tailwindcss-icon",
-	sass: "logos:sass",
-
-	// Default fallbacks using simple geometric icons that are more likely to be available
-	frontend: "tabler:code",
-	backend: "tabler:server",
-	database: "tabler:database",
-	cloud: "tabler:cloud",
-	mobile: "tabler:device-mobile",
-	design: "tabler:palette",
-	devops: "tabler:settings",
-	default: "tabler:code",
-};
-
-// Helper function to get icon name with fallback
-export function getTechnologyIcon(iconName: string): string {
-	return technologyIconMap[iconName.toLowerCase()] || technologyIconMap.default;
 }

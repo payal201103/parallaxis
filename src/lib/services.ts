@@ -3,61 +3,121 @@
 
 import { sanityFetch } from "./sanity-config";
 
+export interface Technology {
+	_id: string;
+	name: string;
+	slug: string;
+	iconName: string;
+	description: string;
+	features: {
+		title: string;
+		description: string;
+	}[];
+	categories: {
+		_id: string;
+		title: string;
+	}[];
+}
+
 export interface Service {
 	_id: string;
 	title: string;
-	slug: {
+	tagline: string;
+	slug?: {
 		current: string;
 	};
 	description: string;
-	iconKey: string;
-	features: string[];
 	order: number;
+	technologies: Technology[];
 }
 
 export interface TransformedService {
 	id: string;
 	title: string;
+	tagline: string;
 	slug: string;
 	description: string;
-	iconKey: string;
-	features: string[];
 	order: number;
+	technologies: {
+		id: string;
+		name: string;
+		slug: string;
+		iconName: string;
+		description: string;
+		features: {
+			title: string;
+			description: string;
+		}[];
+		categories: string[];
+	}[];
 }
 
 // Queries for services
 export const serviceQueries = {
-	// Get all services ordered by order field
+	// Get all services with technologies
 	allServices: `*[_type == "service"] | order(order asc) {
 		_id,
 		title,
+		tagline,
 		slug,
 		description,
-		iconKey,
-		features,
-		order
+		order,
+		technologies[]-> {
+			_id,
+			name,
+			slug,
+			iconName,
+			description,
+			features,
+			categories[]-> {
+				_id,
+				title
+			}
+		}
 	}`,
 
-	// Get single service by slug
+	// Get single service by slug with technologies
 	serviceBySlug: (slug: string) => `*[_type == "service" && slug.current == "${slug}"][0] {
 		_id,
 		title,
+		tagline,
 		slug,
 		description,
-		iconKey,
-		features,
-		order
+		order,
+		technologies[]-> {
+			_id,
+			name,
+			slug,
+			iconName,
+			description,
+			features,
+			categories[]-> {
+				_id,
+				title
+			}
+		}
 	}`,
 
-	// Get featured services (you can modify this based on your needs)
+	// Get featured services
 	featuredServices: `*[_type == "service"] | order(order asc) [0...6] {
 		_id,
 		title,
+		tagline,
 		slug,
 		description,
-		iconKey,
-		features,
-		order
+		order,
+		technologies[]-> {
+			_id,
+			name,
+			slug,
+			iconName,
+			description,
+			features,
+			categories[]-> {
+				_id,
+				title
+			}
+		}
 	}`,
 };
 
@@ -66,11 +126,19 @@ export function transformService(service: Service): TransformedService {
 	return {
 		id: service._id,
 		title: service.title,
+		tagline: service.tagline || "",
 		slug: service.slug?.current || "",
 		description: service.description || "",
-		iconKey: service.iconKey || "code",
-		features: service.features || [],
 		order: service.order || 0,
+		technologies: (service.technologies || []).map((tech) => ({
+			id: tech._id,
+			name: tech.name,
+			slug: tech.slug,
+			iconName: tech.iconName,
+			description: tech.description,
+			features: tech.features || [],
+			categories: (tech.categories || []).map((cat) => cat.title),
+		})),
 	};
 }
 
@@ -107,7 +175,7 @@ export async function fetchFeaturedServices(): Promise<TransformedService[]> {
 	}
 }
 
-// Icon mapping for service cards
+// Enhanced icon mapping for service cards
 export const serviceIconMap: { [key: string]: string } = {
 	code: "ph:code",
 	mobile: "ph:device-mobile",
@@ -126,3 +194,8 @@ export const serviceIconMap: { [key: string]: string } = {
 	uiux: "ph:figma-logo",
 	default: "ph:gear",
 };
+
+// Get icon for service
+export function getServiceIcon(iconKey: string): string {
+	return serviceIconMap[iconKey.toLowerCase()] || serviceIconMap.default;
+}

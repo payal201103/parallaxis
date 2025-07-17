@@ -149,3 +149,7 @@ html {
 	background: #fff;
 	mask-image: paint(squircle);
 }
+
+@view-transition {
+	navigation: auto;
+}
