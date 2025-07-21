@@ -290,11 +290,8 @@ const renderedContent = project.body ? wrapLists(renderPortableText(project.body
 					subtitle={`${project.descriptionTitle ? `Project: ${project.descriptionTitle}` : "Case Study"} on ${frontmatter.pubDate
 						.toString()
 						.slice(0, 10)}`}
+					description={frontmatter.description}
 				/>
-
-				<p class="max-w-2xl text-base text-slate-500">
-					<em>{frontmatter.description}</em>
-				</p>
 
 				<!-- Project Links (same style as blog external links) -->
 				{

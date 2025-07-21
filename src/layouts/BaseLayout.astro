@@ -75,17 +75,32 @@ function cursorFollowerActive() {
 	<head>
 		<BaseHead />
 		<AstroSeo {...seo} />
+		<!-- Google Tag Manager -->
+		<script is:inline>
+			(function (w, d, s, l, i) {
+				w[l] = w[l] || [];
+				w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+				var f = d.getElementsByTagName(s)[0],
+					j = d.createElement(s),
+					dl = l != "dataLayer" ? "&l=" + l : "";
+				j.async = true;
+				j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+				f.parentNode.insertBefore(j, f);
+			})(window, document, "script", "dataLayer", "GTM-5S9BW5L7");
+		</script>
+		<!-- Destinkanalytics -->
+		<script defer data-domain="parallaxis.in" src="https://destinkanalytics.parallaxis.in/js/script.js"></script>
 	</head>
 	<body class="bg-slate-50">
+		<!-- Google Tag Manager (noscript) -->
+		<noscript>
+			<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5S9BW5L7" height="0" width="0" style="display:none;visibility:hidden">
+			</iframe>
+		</noscript>
 		<BackgroundTexture />
 		<Navigation />
 		{cursorFollowerActive() && <BlobCursorFollower />}
 		<slot />
 		<Footer />
-		<!-- <script
-			data-embed-id="8166ac69-26ff-4f71-a41d-0cc35d82d424"
-			data-base-api-url="http://localhost:3001/api/embed"
-			src="http://localhost:3001/embed/anythingllm-chat-widget.min.js">
-		</script> -->
 	</body>
 </html>
