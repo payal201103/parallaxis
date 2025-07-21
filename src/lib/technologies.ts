@@ -64,7 +64,7 @@ export const technologyQueries = {
 	}`,
 
 	// Get all technology categories with their technologies
-	allCategoriesWithTechnologies: `*[_type == "technologyCategory"] | order(title asc) {
+	allCategoriesWithTechnologies: `*[_type == "technologyCategory"] | order(order asc) {
 		_id,
 		title,
 		technologies[]-> {

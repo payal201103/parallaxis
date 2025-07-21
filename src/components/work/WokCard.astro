@@ -12,7 +12,7 @@ const { image, project, link, description, class: className } = Astro.props;
 	<div class="rounded-lg bg-white p-4 shadow-md">
 		<a href={link} aria-label={`Project ${project}`}>
 			<!-- Simple card wrapper with background -->
-			<Image class="h-[25rem] w-full rounded-md object-cover lg:rounded-lg" src={image} alt={project} inferSize={true} />
+			<Image class="h-[25rem] w-full rounded-md object-contain lg:rounded-lg" src={image} alt={project} inferSize={true} />
 		</a>
 		<div class="px-2 py-8">
 			<a href={link} class="flex items-center justify-between text-base font-medium lg:gap-x-8">
