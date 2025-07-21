@@ -1,0 +1,391 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Title from "@components/global/Title.astro";
+import type { GetStaticPaths } from "astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+import { sanityFetch, getImageUrl, validateSanityConfig } from "@/lib/sanity-config";
+
+// TypeScript interfaces for legal documents
+interface SanityLegalDocument {
+	_id: string;
+	title: string;
+	slug: {
+		current: string;
+	};
+	body?: any[]; // Same Portable Text structure as blog/projects
+	publishedAt?: string;
+	updatedAt?: string;
+}
+
+// Function to render Sanity's Portable Text to HTML (same as blog/projects)
+function renderPortableText(blocks: any[]): string {
+	if (!blocks || !Array.isArray(blocks)) return "";
+
+	return blocks
+		.map((block: any) => {
+			if (!block._type) return "";
+
+			switch (block._type) {
+				case "block":
+					if (!block.children) return "";
+
+					const text = block.children
+						.map((child: any) => {
+							if (child._type !== "span") return "";
+
+							let content = child.text || "";
+
+							// Apply marks (bold, italic, etc.)
+							if (child.marks && child.marks.length > 0) {
+								child.marks.forEach((mark: string) => {
+									switch (mark) {
+										case "strong":
+											content = `<strong>${content}</strong>`;
+											break;
+										case "em":
+											content = `<em>${content}</em>`;
+											break;
+										case "code":
+											content = `<code class="bg-slate-100 px-2 py-1 rounded text-sm font-mono">${content}</code>`;
+											break;
+									}
+								});
+							}
+
+							return content;
+						})
+						.join("");
+
+					// Handle lists
+					if (block.listItem) {
+						const listType = block.listItem;
+						if (listType === "bullet") {
+							return `<li class="mb-2">${text}</li>`;
+						} else if (listType === "number") {
+							return `<li class="mb-2">${text}</li>`;
+						}
+					}
+
+					// Apply block styles
+					switch (block.style) {
+						case "h1":
+							return `<h1 class="text-3xl font-bold mt-8 mb-4 text-slate-900">${text}</h1>`;
+						case "h2":
+							return `<h2 class="text-2xl font-semibold mt-8 mb-4 text-slate-900">${text}</h2>`;
+						case "h3":
+							return `<h3 class="text-xl font-semibold mt-6 mb-3 text-slate-900">${text}</h3>`;
+						case "h4":
+							return `<h4 class="text-lg font-semibold mt-6 mb-3 text-slate-900">${text}</h4>`;
+						case "blockquote":
+							return `<blockquote class="border-l-4 border-slate-300 pl-4 my-6 italic text-slate-600">${text}</blockquote>`;
+						default:
+							return `<p class="mb-4 text-slate-600 leading-relaxed">${text}</p>`;
+					}
+
+				case "image":
+					const imageUrl = getImageUrl(block);
+					if (!imageUrl) return "";
+
+					return `
+						<figure class="my-8">
+							<img 
+								src="${imageUrl}" 
+								alt="${block.alt || ""}" 
+								class="w-full rounded-lg shadow-sm"
+								loading="lazy"
+							/>
+							${block.alt ? `<figcaption class="text-center text-sm text-slate-500 mt-2">${block.alt}</figcaption>` : ""}
+						</figure>
+					`;
+
+				default:
+					return "";
+			}
+		})
+		.join("");
+}
+
+// Post-process the rendered content to wrap list items properly
+function wrapLists(html: string): string {
+	// Wrap consecutive <li> elements in <ul> or <ol> tags
+	let processedHtml = html;
+
+	// Handle bullet lists
+	processedHtml = processedHtml.replace(/(<li[^>]*>.*?<\/li>)(\s*<li[^>]*>.*?<\/li>)*/g, (match) => {
+		return `<ul class="mb-6 pl-6 list-disc">${match}</ul>`;
+	});
+
+	return processedHtml;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	try {
+		// Validate configuration first
+		if (!validateSanityConfig()) {
+			console.warn("⚠️ Sanity configuration invalid, returning empty paths");
+			return [];
+		}
+
+		// Fetch all legal documents from Sanity
+		const query = `*[_type == "legal" && defined(slug.current)] {
+			_id,
+			title,
+			slug,
+			body,
+			publishedAt,
+			updatedAt
+		}`;
+
+		const legalDocs: SanityLegalDocument[] = await sanityFetch(query);
+		return legalDocs
+			.filter((doc: SanityLegalDocument) => doc.slug?.current)
+			.map((doc: SanityLegalDocument) => {
+				return {
+					params: {
+						slug: doc.slug.current,
+					},
+					props: { legalDoc: doc },
+				};
+			});
+	} catch (error) {
+		console.error("❌ Error fetching legal documents for static paths:", error);
+		return [];
+	}
+};
+
+type Props = {
+	legalDoc: SanityLegalDocument;
+};
+
+const { legalDoc }: Props = Astro.props;
+
+// Convert body to plain text for reading time calculation (same function as blog/projects)
+function convertBodyToPlainText(body: any[]): string {
+	if (!body || !Array.isArray(body)) return "";
+
+	return body
+		.filter((block: any) => block._type === "block" && block.children)
+		.map((block: any) => {
+			return block.children
+				.filter((child: any) => child._type === "span" && child.text)
+				.map((child: any) => child.text)
+				.join(" ");
+		})
+		.join(" ");
+}
+
+// Calculate reading time (same as blog/projects)
+function getReadingTime(body: string): number {
+	if (!body) return 0;
+	const wordsPerMinute = 183;
+	const numberOfWords = body.split(/\s/g).length;
+	const minutes = numberOfWords / wordsPerMinute;
+	const readTime = Math.ceil(minutes);
+	return readTime;
+}
+
+// Prepare frontmatter data
+const frontmatter = {
+	title: legalDoc.title || "Legal Document",
+	description: `Legal document for Parallaxis Innovations - ${legalDoc.title}`,
+	pubDate: legalDoc.publishedAt ? new Date(legalDoc.publishedAt) : new Date(),
+	updatedDate: legalDoc.updatedAt ? new Date(legalDoc.updatedAt) : null,
+};
+
+// SEO configuration
+const seo: AstroSeoProps = {
+	title: `${legalDoc.title} - Parallaxis Innovations`,
+	description: frontmatter.description,
+	canonical: `https://parallaxis.in/legal/${legalDoc.slug.current}/`,
+	openGraph: {
+		url: `https://parallaxis.in/legal/${legalDoc.slug.current}/`,
+		title: `${legalDoc.title} - Parallaxis Innovations`,
+		description: frontmatter.description,
+		images: [
+			{
+				url: "https://parallaxis.in/images/meta/mintaka_share.gif",
+				width: 1200,
+				height: 630,
+				alt: "Parallaxis Innovations",
+				type: "image/gif",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+
+// Convert body to plain text and render content (same as blog/projects)
+const bodyAsPlainText = convertBodyToPlainText(legalDoc.body || []);
+const readingTime = getReadingTime(bodyAsPlainText);
+const renderedContent = legalDoc.body ? wrapLists(renderPortableText(legalDoc.body)) : "";
+---
+
+<BaseLayout seo={seo}>
+	<section>
+		<div class="mx-auto max-w-4xl px-8 py-12 md:px-12 lg:px-16 lg:py-32">
+			<div class="flex flex-col gap-6 pt-20">
+				<!-- Legal Document Title Section -->
+				<Title
+					title={frontmatter.title}
+					subtitle={`Legal Document • Last updated: ${
+						frontmatter.updatedDate ? frontmatter.updatedDate.toString().slice(0, 10) : frontmatter.pubDate.toString().slice(0, 10)
+					}`}
+				/>
+			</div>
+
+			<!-- Main Content (same structure as blog/projects) -->
+			<div class="mt-12 w-full justify-center">
+				<div class="flex justify-between px-2 pt-4 font-mono text-sm">
+					<div class="flex flex-wrap gap-1">
+						<span class="py-3">LEGAL DOCUMENT</span>
+					</div>
+					<span class="py-3">~{readingTime} MIN</span>
+				</div>
+
+				<div class="prose-styles mt-12">
+					{
+						renderedContent ? (
+							<div class="prose-content" set:html={renderedContent} />
+						) : (
+							<div class="py-16 text-center">
+								<p class="text-lg text-slate-500">Legal document content is not available.</p>
+							</div>
+						)
+					}
+				</div>
+
+				<!-- Last Updated Info -->
+				<div class="mt-16 border-t border-slate-200 pt-8">
+					<div class="text-sm text-slate-500">
+						<p>
+							<strong>Last Updated:</strong>
+							{
+								frontmatter.updatedDate
+									? frontmatter.updatedDate.toLocaleDateString("en-US", {
+											year: "numeric",
+											month: "long",
+											day: "numeric",
+										})
+									: frontmatter.pubDate.toLocaleDateString("en-US", {
+											year: "numeric",
+											month: "long",
+											day: "numeric",
+										})
+							}
+						</p>
+						<p class="mt-2">
+							For questions about this document, please <a href="/contact" class="text-slate-700 underline hover:text-slate-900">
+								contact us
+							</a>.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* Same prose styles as blog/projects */
+	.prose-styles {
+		@apply prose mx-auto max-w-none text-slate-500 prose-headings:font-bold prose-headings:tracking-tighter prose-headings:text-slate-900 prose-a:text-slate-700 hover:prose-a:text-slate-900 prose-blockquote:border-l-slate-300 prose-blockquote:text-slate-600 prose-code:bg-slate-100 prose-code:text-slate-900 prose-pre:rounded-lg prose-li:marker:text-slate-500;
+	}
+
+	/* Prose content styling (same as blog/projects) */
+	.prose-content {
+		@apply leading-relaxed text-slate-600;
+	}
+
+	.prose-content > * + * {
+		@apply mt-6;
+	}
+
+	.prose-content h1,
+	.prose-content h2,
+	.prose-content h3,
+	.prose-content h4 {
+		@apply font-semibold text-slate-900;
+	}
+
+	.prose-content h1 {
+		@apply mb-6 mt-8 text-3xl;
+	}
+
+	.prose-content h2 {
+		@apply mb-4 mt-8 text-2xl;
+	}
+
+	.prose-content h3 {
+		@apply mb-3 mt-6 text-xl;
+	}
+
+	.prose-content h4 {
+		@apply mb-3 mt-6 text-lg;
+	}
+
+	.prose-content p {
+		@apply mb-4 leading-relaxed;
+	}
+
+	.prose-content img {
+		@apply my-8 rounded-lg shadow-sm;
+	}
+
+	.prose-content blockquote {
+		@apply my-8 border-l-4 border-slate-300 pl-6 italic text-slate-600;
+	}
+
+	.prose-content code {
+		@apply rounded bg-slate-100 px-2 py-1 font-mono text-sm;
+	}
+
+	.prose-content pre {
+		@apply my-6 overflow-x-auto rounded-lg bg-slate-900 p-6 text-white;
+	}
+
+	.prose-content pre code {
+		@apply bg-transparent px-0 py-0;
+	}
+
+	.prose-content ul,
+	.prose-content ol {
+		@apply mb-6 pl-6;
+	}
+
+	.prose-content li {
+		@apply mb-2;
+	}
+
+	.prose-content ul li {
+		@apply list-disc;
+	}
+
+	.prose-content ol li {
+		@apply list-decimal;
+	}
+
+	.prose-content a {
+		@apply text-slate-700 underline hover:text-slate-900;
+	}
+
+	.prose-content strong {
+		@apply font-semibold text-slate-900;
+	}
+
+	.prose-content em {
+		@apply italic;
+	}
+
+	.prose-content figure {
+		@apply my-8;
+	}
+
+	.prose-content figcaption {
+		@apply mt-2 text-center text-sm italic text-slate-500;
+	}
+</style>

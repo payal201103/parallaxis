@@ -8,19 +8,23 @@ const t = useTranslations(lang);
 
 <div class:list={["relative mt-8 h-20 max-w-[30rem] leading-6 lg:max-w-[35rem]", className]}>
 	<div class="origin-left-center squircle-bg-light absolute h-full w-full scale-100 transform rounded-xl bg-slate-200"></div>
-	<form class="h-full">
+	<form id="newsletter-form" class="h-full">
 		<input
 			type="email"
-			name="EMAIL"
+			name="email"
+			id="newsletter-email"
 			autocomplete="email"
 			placeholder={t("footer.yourmail")}
+			required
 			class="pointer-events-auto relative m-0 h-full w-full cursor-text border-0 bg-transparent px-5 py-2 text-xl font-normal not-italic outline-none placeholder:text-gray-400 focus:ring-transparent"
 		/>
 		<button
 			type="submit"
+			id="newsletter-submit"
 			aria-label="Send newsletter form button"
-			class="pointer-events-auto absolute right-5 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic">
-			<svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+			class="pointer-events-auto absolute right-5 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50">
+			<!-- Default arrow icon -->
+			<svg id="arrow-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 				<path
 					fill-rule="evenodd"
 					clip-rule="evenodd"
@@ -28,9 +32,29 @@ const t = useTranslations(lang);
 					fill="black">
 				</path>
 			</svg>
+			<!-- Loading spinner (hidden by default) -->
+			<svg
+				id="loading-spinner"
+				class="hidden h-7 w-7 animate-spin"
+				xmlns="http://www.w3.org/2000/svg"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke="black">
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="black" stroke-width="4"></circle>
+				<path
+					class="opacity-75"
+					fill="black"
+					d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+				</path>
+			</svg>
+			<!-- Success checkmark (hidden by default) -->
+			<svg id="success-icon" class="hidden h-7 w-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="green">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+			</svg>
 		</button>
 	</form>
-	<div class="mx-4 mb-0 mt-2 text-black"></div>
+	<!-- Status message container -->
+	<div id="newsletter-status" class="mx-4 mb-0 mt-2 hidden text-black"></div>
 </div>
 
 <style>
@@ -40,4 +64,138 @@ const t = useTranslations(lang);
 		--squircle-radius: 10px;
 		mask-image: paint(squircle);
 	}
+
+	.loading-spinner {
+		color: #000;
+	}
+
+	.status-success {
+		@apply text-green-600;
+	}
+
+	.status-error {
+		@apply text-red-600;
+	}
 </style>
+
+<script>
+	// Newsletter form submission handler
+	async function submitNewsletterForm(email: string) {
+		try {
+			const n8nUrl = import.meta.env.PUBLIC_N8N_URL;
+			if (!n8nUrl) {
+				throw new Error("N8N URL not configured");
+			}
+
+			const formData = {
+				email: email,
+				formType: "Newsletter Subscription",
+			};
+
+			const response = await fetch(n8nUrl, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(formData),
+			});
+
+			const data = await response.json();
+
+			if (!response.ok) {
+				throw new Error(data.error || "Newsletter signup failed");
+			}
+
+			return data;
+		} catch (error) {
+			console.error("Newsletter signup error:", error);
+			throw error;
+		}
+	}
+
+	// Newsletter form handling
+	document.addEventListener("DOMContentLoaded", function () {
+		const form = document.getElementById("newsletter-form") as HTMLFormElement;
+		const emailInput = document.getElementById("newsletter-email") as HTMLInputElement;
+		const submitBtn = document.getElementById("newsletter-submit") as HTMLButtonElement;
+		const arrowIcon = document.getElementById("arrow-icon") as HTMLElement;
+		const loadingSpinner = document.getElementById("loading-spinner") as HTMLElement;
+		const successIcon = document.getElementById("success-icon") as HTMLElement;
+		const statusDiv = document.getElementById("newsletter-status") as HTMLElement;
+
+		if (!form || !emailInput || !submitBtn || !arrowIcon || !loadingSpinner || !successIcon || !statusDiv) return;
+
+		form.addEventListener("submit", async function (e) {
+			e.preventDefault();
+
+			const email = emailInput.value.trim();
+
+			// Basic validation
+			if (!email) {
+				showStatus("Please enter your email address.", "error");
+				return;
+			}
+
+			// Email format validation
+			const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+			if (!emailRegex.test(email)) {
+				showStatus("Please enter a valid email address.", "error");
+				return;
+			}
+
+			// Set loading state
+			setLoadingState();
+			hideStatus();
+
+			try {
+				await submitNewsletterForm(email);
+
+				// Success state
+				setSuccessState();
+				showStatus("Successfully subscribed to newsletter!", "success");
+				emailInput.value = ""; // Clear the input
+
+				// Reset to normal state after 3 seconds
+				setTimeout(() => {
+					resetState();
+					hideStatus();
+				}, 3000);
+			} catch (error) {
+				// Error state
+				resetState();
+				showStatus("Failed to subscribe. Please try again.", "error");
+			}
+		});
+
+		function setLoadingState() {
+			submitBtn.disabled = true;
+			arrowIcon.classList.add("hidden");
+			loadingSpinner.classList.remove("hidden");
+			successIcon.classList.add("hidden");
+		}
+
+		function setSuccessState() {
+			submitBtn.disabled = false;
+			arrowIcon.classList.add("hidden");
+			loadingSpinner.classList.add("hidden");
+			successIcon.classList.remove("hidden");
+		}
+
+		function resetState() {
+			submitBtn.disabled = false;
+			arrowIcon.classList.remove("hidden");
+			loadingSpinner.classList.add("hidden");
+			successIcon.classList.add("hidden");
+		}
+
+		function showStatus(message: string, type: string) {
+			statusDiv.textContent = message;
+			statusDiv.className = `mx-4 mb-0 mt-2 text-sm font-medium status-${type}`;
+			statusDiv.classList.remove("hidden");
+		}
+
+		function hideStatus() {
+			statusDiv.classList.add("hidden");
+		}
+	});
+</script>

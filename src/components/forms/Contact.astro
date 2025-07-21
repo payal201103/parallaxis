@@ -29,25 +29,28 @@ const t = useTranslations(lang);
 			</div>
 			<form id="contact-form" data-static-form-name="contact" class="mx-auto max-w-2xl">
 				<div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+					<!-- Full Name Field (changed from firstName/lastName) -->
 					<div class="form-field sm:col-span-2">
-						<label for="firstName" class="form-label">{t("contact.firstName")}*</label>
-						<input type="text" name="firstName" id="firstName" autocomplete="first-name" required />
+						<label for="fullName" class="form-label">Full Name *</label>
+						<input type="text" name="fullName" id="fullName" autocomplete="name" required />
 					</div>
+
+					<!-- Email Field -->
 					<div class="form-field sm:col-span-2">
-						<label for="lastName" class="form-label">{t("contact.lastName")}*</label>
-						<input type="text" name="lastName" id="lastName" autocomplete="last-name" required />
-					</div>
-					<div class="form-field sm:col-span-2">
-						<label for="email" class="form-label">{t("contact.email")}*</label>
+						<label for="email" class="form-label">Email *</label>
 						<input type="email" name="email" id="email" autocomplete="email" required />
 					</div>
+
+					<!-- Company Name Field (made required to match old implementation) -->
 					<div class="form-field sm:col-span-2">
-						<label for="company" class="form-label">{t("contact.company")}</label>
-						<input type="text" name="company" id="company" autocomplete="organization" />
+						<label for="companyName" class="form-label">Company Name *</label>
+						<input type="text" name="companyName" id="companyName" autocomplete="organization" required />
 					</div>
+
+					<!-- Service Field (made required to match old implementation) -->
 					<div class="form-field sm:col-span-2">
-						<label for="service" class="form-label">{t("contact.service") || "Service"}</label>
-						<select name="service" id="service" class="appearance-none pr-10">
+						<label for="service" class="form-label">Service *</label>
+						<select name="service" id="service" class="appearance-none pr-10" required>
 							<option value="" disabled selected>Select a service</option>
 							<option value="web-development">Web App Development</option>
 							<option value="mobile-development">Mobile App Development</option>
@@ -57,14 +60,18 @@ const t = useTranslations(lang);
 							<option value="other">Other</option>
 						</select>
 					</div>
+
+					<!-- Message Field -->
 					<div class="form-field sm:col-span-2">
-						<label for="message" class="form-label">{t("contact.message")}*</label>
-						<textarea name="message" id="message" rows="4" required></textarea>
+						<label for="message" class="form-label">Message *</label>
+						<textarea name="message" id="message" rows="8" required></textarea>
 					</div>
+
+					<!-- Privacy Policy Agreement (keeping this from original) -->
 					<div class="flex gap-x-4 sm:col-span-2">
 						<label class="text-sm leading-6 text-gray-600" id="switch-1-label">
 							{t("contact.agree")}
-							<a href="/privacy" class="font-semibold text-slate-800">privacy policy</a>.
+							<a href="/legal/privacy-policy" target="_blank" class="font-semibold text-slate-800">privacy policy</a>.
 						</label>
 					</div>
 				</div>
@@ -74,7 +81,7 @@ const t = useTranslations(lang);
 							type="submit"
 							id="submit-btn"
 							class="flex h-10 w-full max-w-52 flex-1 items-center justify-center px-4 py-2 text-xl text-slate-200 transition-all hover:text-white sm:w-auto md:font-bold lg:h-10">
-							<span id="submit-text">{t("contact.send")}</span>
+							<span id="submit-text">Request Call</span>
 							<span id="loading-spinner" class="ml-2 hidden">
 								<svg class="h-4 w-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
 									<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -190,24 +197,23 @@ const t = useTranslations(lang);
 
 			// Get form data
 			const formData = new FormData(form);
-			const firstName = formData.get("firstName") as string;
-			const lastName = formData.get("lastName") as string;
+			const fullName = formData.get("fullName") as string;
 			const email = formData.get("email") as string;
 			const service = formData.get("service") as string;
-			const company = formData.get("company") as string;
+			const companyName = formData.get("companyName") as string;
 			const message = formData.get("message") as string;
 
 			const data = {
-				fullName: `${firstName || ""} ${lastName || ""}`.trim(),
+				fullName: fullName || "",
 				email: email || "",
 				service: service || "",
-				companyName: company || "",
+				companyName: companyName || "",
 				message: message || "",
-				formType: "Lead Capture",
+				formType: "Contact Us",
 			};
 
-			// Basic validation
-			if (!data.fullName || !data.email || !data.message) {
+			// Basic validation (matching old implementation - all fields required)
+			if (!data.fullName || !data.email || !data.companyName || !data.service || !data.message) {
 				showStatus("Please fill in all required fields.", "error");
 				return;
 			}
