@@ -291,21 +291,9 @@ const renderedContent = project.body ? wrapLists(renderPortableText(project.body
 						.toString()
 						.slice(0, 10)}`}
 					description={frontmatter.description}
+					link={frontmatter.link}
+					linkText="View Live Project"
 				/>
-
-				<!-- Project Links (same style as blog external links) -->
-				{
-					frontmatter.link && (
-						<a
-							class="inline-flex items-center gap-2 font-mono text-xl font-bold text-slate-700 transition-colors hover:text-slate-900"
-							href={frontmatter.link}
-							target="_blank"
-							rel="noopener noreferrer">
-							<Icon name="tabler:external-link" class="h-5 w-5" />
-							View Live Project
-						</a>
-					)
-				}
 
 				{
 					project.repository && (

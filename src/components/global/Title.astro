@@ -1,15 +1,19 @@
 ---
+import { Icon } from "astro-icon/components";
+
 interface Props {
 	title: string;
 	subtitle?: string;
 	description?: string;
+	link?: string;
+	linkText?: string;
 	class?: string;
 	titleClass?: string;
 	center?: boolean;
 	animated?: boolean;
 }
 
-const { title, subtitle, description, class: className, titleClass, center = true, animated = false } = Astro.props;
+const { title, subtitle, description, class: className, titleClass, center = true, animated = false, link = "", linkText = "" } = Astro.props;
 
 // Split title into lines if it contains a separator
 const titleLines = title.includes("|") ? title.split("|").map((line) => line.trim()) : [title];
@@ -47,6 +51,19 @@ const titleId = `title-${Math.random().toString(36).substr(2, 9)}`;
 		</div>
 
 		{description && <p class="title-description mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-stone-600">{description}</p>}
+
+		{
+			link && (
+				<a
+					class="title-description flex justify-center items-center gap-2 mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-stone-600"
+					href={link}
+					target="_blank"
+					rel="noopener noreferrer">
+					<Icon name="tabler:external-link" class="h-5 w-5" />
+					{linkText}
+				</a>
+			)
+		}
 	</div>
 </div>
 
