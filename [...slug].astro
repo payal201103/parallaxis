@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import type { AstroSeoProps } from "@astrolib/seo";
 import MarkdownPostLayout from "../../layouts/MarkdownPostLayout.astro";
 import { Icon } from "astro-icon/components";
+import BotttomCta from "@/components/global/BotttomCta.astro";
 
 export async function getStaticPaths() {
 	const projectsEntries = await getCollection("projects");

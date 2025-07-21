@@ -1,49 +1,40 @@
 ---
-import { getCollection } from "astro:content";
 import WokCard from "@components/work/WokCard.astro";
-import { getLangFromUrl, useTranslations } from "@i18n/utils";
-
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+import { fetchFeaturedProjects } from "@/lib/projects";
 
 const { class: className } = Astro.props;
 
-const allProjects = (await getCollection("projects"))
-	.filter((prj) => {
-		const [postLang, ...slug] = prj.slug.split("/");
-		return postLang === lang;
-	})
-	.map((prj) => {
-		const [postLang, slug] = prj.slug.split("/");
-
-		return {
-			...prj,
-			slug: slug,
-		};
-	})
-	.sort((a, b) => Number(b.data.pubDate) - Number(a.data.pubDate));
+// Fetch projects from Sanity CMS
+// You can adjust the limit based on how many projects you want to show
+const allProjects = await fetchFeaturedProjects(3);
 ---
 
 <section id="projects" class:list={["section work-preview-section home-dark-section py-12", className]}>
 	<div class="col-span-12 col-start-1 mx-auto max-w-7xl">
-		<h2 class="sr-only">{t("projects")}</h2>
-		<ol class="grid grid-cols-1 gap-24 md:grid-cols-2 lg:gap-44">
-			{
-				allProjects.map((project, index) => (
-					<WokCard
-						image={project.data.image.source}
-						project={project.data.title}
-						link={`/work/${project.slug}`}
-						class={
-							index % 2 === 0
-								? `md:col-start-1 md:row-start-${Math.floor(index / 2) * 2 + 1} md:row-span-2`
-								: `md:col-start-2 md:row-start-${Math.floor(index / 2) * 2 + 2} md:row-span-2`
-						}
-						description={project.data.description}
-					/>
-				))
-			}
-		</ol>
+		<h2 class="sr-only">{"Projects"}</h2>
+		{
+			allProjects.length > 0 ? (
+				<ol class="grid grid-cols-1 gap-24 md:grid-cols-2 lg:gap-44">
+					{allProjects.map((project, index) => (
+						<WokCard
+							image={project.image.source}
+							project={project.title}
+							link={`/work/${project.slug}`}
+							class={
+								index % 2 === 0
+									? `md:col-start-1 md:row-start-${Math.floor(index / 2) * 2 + 1} md:row-span-2`
+									: `md:col-start-2 md:row-start-${Math.floor(index / 2) * 2 + 2} md:row-span-2`
+							}
+							description={project.description}
+						/>
+					))}
+				</ol>
+			) : (
+				<div class="py-20 text-center">
+					<p class="text-lg text-slate-500">{"No projects found"}</p>
+				</div>
+			)
+		}
 	</div>
 </section>
 
@@ -63,6 +54,7 @@ const allProjects = (await getCollection("projects"))
 	function init() {
 		const projects = gsap.utils.toArray(".work-preview-section ol li") as gsap.DOMTarget[];
 		const previews = gsap.utils.toArray(".work-preview-section ol li img") as gsap.DOMTarget[];
+
 		previews.forEach((preview) => {
 			gsap.from(preview, {
 				scrollTrigger: {

@@ -1,0 +1,521 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Title from "@components/global/Title.astro";
+import type { GetStaticPaths } from "astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+import { sanityFetch, getImageUrl, validateSanityConfig } from "@/lib/sanity-config";
+import { Icon } from "astro-icon/components";
+import BotttomCta from "@/components/global/BotttomCta.astro";
+
+// TypeScript interfaces for projects
+interface SanityImage {
+	asset?: {
+		_ref?: string;
+		url?: string;
+	};
+	alt?: string;
+}
+
+interface SanityTechnology {
+	_id: string;
+	name: string;
+	slug: string;
+	iconName: string;
+}
+
+interface SanityProject {
+	_id: string;
+	title: string;
+	slug: {
+		current: string;
+	};
+	descriptionTitle?: string;
+	description: string;
+	url?: string;
+	repository?: string;
+	mainImage?: SanityImage;
+	additionalImages?: SanityImage[];
+	technologies?: SanityTechnology[];
+	body?: any[];
+	order?: number;
+}
+
+// Function to render Sanity's Portable Text to HTML (same as blog)
+function renderPortableText(blocks: any[]): string {
+	if (!blocks || !Array.isArray(blocks)) return "";
+
+	return blocks
+		.map((block: any) => {
+			if (!block._type) return "";
+
+			switch (block._type) {
+				case "block":
+					if (!block.children) return "";
+
+					const text = block.children
+						.map((child: any) => {
+							if (child._type !== "span") return "";
+
+							let content = child.text || "";
+
+							// Apply marks (bold, italic, etc.)
+							if (child.marks && child.marks.length > 0) {
+								child.marks.forEach((mark: string) => {
+									switch (mark) {
+										case "strong":
+											content = `<strong>${content}</strong>`;
+											break;
+										case "em":
+											content = `<em>${content}</em>`;
+											break;
+										case "code":
+											content = `<code class="bg-slate-100 px-2 py-1 rounded text-sm font-mono">${content}</code>`;
+											break;
+									}
+								});
+							}
+
+							return content;
+						})
+						.join("");
+
+					// Handle lists
+					if (block.listItem) {
+						const listType = block.listItem;
+						if (listType === "bullet") {
+							return `<li class="mb-2">${text}</li>`;
+						} else if (listType === "number") {
+							return `<li class="mb-2">${text}</li>`;
+						}
+					}
+
+					// Apply block styles with slate colors
+					switch (block.style) {
+						case "h1":
+							return `<h1 class="text-3xl font-bold mt-8 mb-4 text-slate-900">${text}</h1>`;
+						case "h2":
+							return `<h2 class="text-2xl font-semibold mt-8 mb-4 text-slate-900">${text}</h2>`;
+						case "h3":
+							return `<h3 class="text-xl font-semibold mt-6 mb-3 text-slate-900">${text}</h3>`;
+						case "h4":
+							return `<h4 class="text-lg font-semibold mt-6 mb-3 text-slate-900">${text}</h4>`;
+						case "blockquote":
+							return `<blockquote class="border-l-4 border-slate-300 pl-4 my-6 italic text-slate-600">${text}</blockquote>`;
+						default:
+							return `<p class="mb-4 text-slate-600 leading-relaxed">${text}</p>`;
+					}
+
+				case "image":
+					const imageUrl = getImageUrl(block);
+					if (!imageUrl) return "";
+
+					return `
+						<figure class="my-8">
+							<img 
+							src="${imageUrl}" 
+							alt="${block.alt || ""}" 
+							class="w-full rounded-lg shadow-sm"
+							loading="lazy"
+							/>
+							${block.alt ? `<figcaption class="text-center text-sm text-slate-500 mt-2">${block.alt}</figcaption>` : ""}
+						</figure>
+					`;
+
+				default:
+					return "";
+			}
+		})
+		.join("");
+}
+
+// Post-process the rendered content to wrap list items properly
+function wrapLists(html: string): string {
+	// Wrap consecutive <li> elements in <ul> or <ol> tags
+	let processedHtml = html;
+
+	// Handle bullet lists
+	processedHtml = processedHtml.replace(/(<li[^>]*>.*?<\/li>)(\s*<li[^>]*>.*?<\/li>)*/g, (match) => {
+		return `<ul class="mb-6 pl-6 list-disc">${match}</ul>`;
+	});
+
+	return processedHtml;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	try {
+		// Validate configuration first
+		if (!validateSanityConfig()) {
+			console.warn("⚠️ Sanity configuration invalid, returning empty paths");
+			return [];
+		}
+
+		// Fetch all projects from Sanity
+		const query = `*[_type == "project" && defined(slug.current)] {
+			_id,
+			title,
+			slug,
+			descriptionTitle,
+			description,
+			url,
+			repository,
+			mainImage {
+				asset->{
+					_id,
+					url
+				},
+				alt
+			},
+			additionalImages[] {
+				asset->{
+					_id,
+					url
+				},
+				alt
+			},
+			technologies[]-> {
+				_id,
+				name,
+				slug,
+				iconName
+			},
+			body,
+			order
+		}`;
+
+		const projects: SanityProject[] = await sanityFetch(query);
+		return projects
+			.filter((project: SanityProject) => project.slug?.current)
+			.map((project: SanityProject) => {
+				return {
+					params: {
+						slug: project.slug.current,
+					},
+					props: { project },
+				};
+			});
+	} catch (error) {
+		console.error("❌ Error fetching projects for static paths:", error);
+		return [];
+	}
+};
+
+type Props = {
+	project: SanityProject;
+};
+
+const { project }: Props = Astro.props;
+
+// Convert Sanity body to plain text for reading time calculation
+function convertBodyToPlainText(body: any[]): string {
+	if (!body || !Array.isArray(body)) return "";
+
+	return body
+		.filter((block: any) => block._type === "block" && block.children)
+		.map((block: any) => {
+			return block.children
+				.filter((child: any) => child._type === "span" && child.text)
+				.map((child: any) => child.text)
+				.join(" ");
+		})
+		.join(" ");
+}
+
+// Calculate reading time
+function getReadingTime(body: string): number {
+	if (!body) return 0;
+	const wordsPerMinute = 183;
+	const numberOfWords = body.split(/\s/g).length;
+	const minutes = numberOfWords / wordsPerMinute;
+	const readTime = Math.ceil(minutes);
+	return readTime;
+}
+
+// Prepare frontmatter data similar to blog posts
+const frontmatter = {
+	title: project.title || "Untitled Project",
+	description: project.description || "",
+	pubDate: new Date(), // Projects don't have publish date, use current
+	author: {
+		name: "Parallaxis Team",
+		link: "/about",
+	},
+	image: {
+		source: getImageUrl(project.mainImage) || "https://parallaxis.in/placeholder-project.jpg",
+		alt: project.mainImage?.alt || project.title || "Project image",
+	},
+	tags: project.technologies?.map((tech: SanityTechnology) => tech.name) || [],
+	link: project.url, // External project link
+};
+
+// SEO configuration
+const seo: AstroSeoProps = {
+	title: `${project.title} - Parallaxis Innovations`,
+	description: project.description,
+	canonical: `https://parallaxis.in/work/${project.slug.current}/`,
+	openGraph: {
+		url: `https://parallaxis.in/work/${project.slug.current}/`,
+		title: project.title,
+		description: project.description,
+		images: [
+			{
+				url: frontmatter.image.source,
+				width: 1200,
+				height: 630,
+				alt: frontmatter.image.alt,
+				type: "image/jpeg",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+
+// Convert body to plain text and render content
+const bodyAsPlainText = convertBodyToPlainText(project.body || []);
+const readingTime = getReadingTime(bodyAsPlainText);
+const renderedContent = project.body ? wrapLists(renderPortableText(project.body)) : "";
+---
+
+<BaseLayout seo={seo}>
+	<section>
+		<div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-32">
+			<div class="flex flex-col gap-6 pt-20">
+				<!-- Project Title Section (same style as blog) -->
+				<Title
+					title={frontmatter.title}
+					subtitle={`${project.descriptionTitle ? `Project: ${project.descriptionTitle}` : "Case Study"} on ${frontmatter.pubDate
+						.toString()
+						.slice(0, 10)}`}
+				/>
+
+				<p class="max-w-2xl text-base text-slate-500">
+					<em>{frontmatter.description}</em>
+				</p>
+
+				<!-- Project Links (same style as blog external links) -->
+				{
+					frontmatter.link && (
+						<a
+							class="inline-flex items-center gap-2 font-mono text-xl font-bold text-slate-700 transition-colors hover:text-slate-900"
+							href={frontmatter.link}
+							target="_blank"
+							rel="noopener noreferrer">
+							<Icon name="tabler:external-link" class="h-5 w-5" />
+							View Live Project
+						</a>
+					)
+				}
+
+				{
+					project.repository && (
+						<a
+							class="inline-flex items-center gap-2 font-mono text-xl font-bold text-slate-700 transition-colors hover:text-slate-900"
+							href={project.repository}
+							target="_blank"
+							rel="noopener noreferrer">
+							<Icon name="tabler:brand-github" class="h-5 w-5" />
+							View Repository
+						</a>
+					)
+				}
+			</div>
+
+			<!-- Main Project Image (same style as blog) -->
+			<div class="mt-12 w-full justify-center">
+				<img class="mt-12 w-full rounded-lg object-cover" src={frontmatter.image.source} alt={frontmatter.image.alt} loading="eager" />
+
+				<!-- Meta info (same style as blog tags/reading time) -->
+				<div class="flex justify-between px-2 pt-4 font-mono text-sm">
+					<div class="flex flex-wrap gap-1">
+						{frontmatter.tags?.length > 0 && <span class="py-3">TECH:</span>}
+						<ul class="flex flex-wrap justify-center">
+							{
+								frontmatter.tags?.slice(0, 4).map((tag: string) => (
+									<li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest">
+										# <span>{tag}</span>
+									</li>
+								))
+							}
+							{
+								frontmatter.tags?.length > 4 && (
+									<li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest text-slate-400">
+										+{frontmatter.tags.length - 4} more
+									</li>
+								)
+							}
+						</ul>
+					</div>
+					<span class="py-3">~{readingTime} MIN</span>
+				</div>
+
+				<!-- Main Content (same prose styles as blog) -->
+				<div class="prose-styles mt-12">
+					{
+						renderedContent ? (
+							<div class="prose-content" set:html={renderedContent} />
+						) : (
+							<div class="py-16 text-center">
+								<p class="text-lg text-slate-500">Detailed project documentation coming soon.</p>
+							</div>
+						)
+					}
+				</div>
+
+				<!-- Additional Images Gallery -->
+				{
+					project.additionalImages && project.additionalImages.length > 0 && (
+						<div class="mt-16 border-t border-slate-200 pt-8">
+							<h3 class="mb-6 font-display text-2xl font-bold text-slate-900">Project Gallery</h3>
+							<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+								{project.additionalImages.map((image, index) => (
+									<div class="overflow-hidden rounded-lg">
+										<img
+											src={getImageUrl(image)}
+											alt={image.alt || `${project.title} screenshot ${index + 1}`}
+											class="h-auto w-full object-cover transition-transform duration-300 hover:scale-105"
+											loading="lazy"
+										/>
+									</div>
+								))}
+							</div>
+						</div>
+					)
+				}
+
+				<!-- Technology Stack (styled like blog tags but more detailed) -->
+				{
+					project.technologies && project.technologies.length > 0 && (
+						<div class="mt-16 border-t border-slate-200 pt-8">
+							<h3 class="mb-6 font-display text-2xl font-bold text-slate-900">Technology Stack</h3>
+							<div class="flex flex-wrap gap-3">
+								{project.technologies.map((tech) => (
+									<div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200">
+										{tech.iconName && <Icon name={tech.iconName} class="h-4 w-4" />}
+										<span>{tech.name}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					)
+				}
+			</div>
+		</div>
+	</section>
+
+	<!-- CTA Section (same as blog) -->
+	<div class="px-4">
+		<BotttomCta />
+	</div>
+</BaseLayout>
+
+<style>
+	/* Same squircle styling as blog */
+	.squircle-bg-light {
+		background: rgb(226 232 240 / 1);
+		--squircle-smooth: 1;
+		--squircle-radius: 10px;
+		mask-image: paint(squircle);
+	}
+
+	/* Same prose styles as blog */
+	.prose-styles {
+		@apply prose mx-auto max-w-3xl text-slate-500 prose-headings:font-bold prose-headings:tracking-tighter prose-headings:text-black prose-a:text-slate-500 hover:prose-a:text-black prose-blockquote:border-l-slate-950 prose-blockquote:text-slate-500 prose-code:text-black prose-pre:rounded-lg prose-li:marker:text-slate-500;
+	}
+
+	/* Prose content styling (same as blog) */
+	.prose-content {
+		@apply leading-relaxed text-slate-600;
+	}
+
+	.prose-content > * + * {
+		@apply mt-6;
+	}
+
+	.prose-content h1,
+	.prose-content h2,
+	.prose-content h3,
+	.prose-content h4 {
+		@apply font-semibold text-slate-900;
+	}
+
+	.prose-content h1 {
+		@apply mb-6 mt-8 text-3xl;
+	}
+
+	.prose-content h2 {
+		@apply mb-4 mt-8 text-2xl;
+	}
+
+	.prose-content h3 {
+		@apply mb-3 mt-6 text-xl;
+	}
+
+	.prose-content h4 {
+		@apply mb-3 mt-6 text-lg;
+	}
+
+	.prose-content p {
+		@apply mb-4 leading-relaxed;
+	}
+
+	.prose-content img {
+		@apply my-8 rounded-lg shadow-sm;
+	}
+
+	.prose-content blockquote {
+		@apply my-8 border-l-4 border-slate-300 pl-6 italic text-slate-600;
+	}
+
+	.prose-content code {
+		@apply rounded bg-slate-100 px-2 py-1 font-mono text-sm;
+	}
+
+	.prose-content pre {
+		@apply my-6 overflow-x-auto rounded-lg bg-slate-900 p-6 text-white;
+	}
+
+	.prose-content pre code {
+		@apply bg-transparent px-0 py-0;
+	}
+
+	.prose-content ul,
+	.prose-content ol {
+		@apply mb-6 pl-6;
+	}
+
+	.prose-content li {
+		@apply mb-2;
+	}
+
+	.prose-content ul li {
+		@apply list-disc;
+	}
+
+	.prose-content ol li {
+		@apply list-decimal;
+	}
+
+	.prose-content a {
+		@apply text-slate-700 underline hover:text-slate-900;
+	}
+
+	.prose-content strong {
+		@apply font-semibold text-slate-900;
+	}
+
+	.prose-content em {
+		@apply italic;
+	}
+
+	.prose-content figure {
+		@apply my-8;
+	}
+
+	.prose-content figcaption {
+		@apply mt-2 text-center text-sm italic text-slate-500;
+	}
+</style>

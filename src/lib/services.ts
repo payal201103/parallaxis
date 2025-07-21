@@ -23,6 +23,7 @@ export interface Service {
 	_id: string;
 	title: string;
 	tagline: string;
+	iconName: string;
 	slug?: {
 		current: string;
 	};
@@ -35,6 +36,7 @@ export interface TransformedService {
 	id: string;
 	title: string;
 	tagline: string;
+	iconName: string;
 	slug: string;
 	description: string;
 	order: number;
@@ -59,6 +61,7 @@ export const serviceQueries = {
 		_id,
 		title,
 		tagline,
+		iconName,
 		slug,
 		description,
 		order,
@@ -127,6 +130,7 @@ export function transformService(service: Service): TransformedService {
 		id: service._id,
 		title: service.title,
 		tagline: service.tagline || "",
+		iconName: service.iconName || "ph:gears",
 		slug: service.slug?.current || "",
 		description: service.description || "",
 		order: service.order || 0,
@@ -173,29 +177,4 @@ export async function fetchFeaturedServices(): Promise<TransformedService[]> {
 		console.error("Error fetching featured services:", error);
 		throw error;
 	}
-}
-
-// Enhanced icon mapping for service cards
-export const serviceIconMap: { [key: string]: string } = {
-	code: "ph:code",
-	mobile: "ph:device-mobile",
-	cloud: "ph:cloud",
-	design: "ph:palette",
-	ecommerce: "ph:shopping-cart",
-	api: "ph:plug",
-	database: "ph:database",
-	security: "ph:shield-check",
-	analytics: "ph:chart-line",
-	waypoints: "ph:map-pin",
-	grid2plus: "ph:grid-four",
-	website: "ph:globe",
-	saas: "ph:rocket",
-	cms: "ph:article",
-	uiux: "ph:figma-logo",
-	default: "ph:gear",
-};
-
-// Get icon for service
-export function getServiceIcon(iconKey: string): string {
-	return serviceIconMap[iconKey.toLowerCase()] || serviceIconMap.default;
 }

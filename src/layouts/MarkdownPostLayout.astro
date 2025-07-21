@@ -6,6 +6,7 @@ import Title from "@components/global/Title.astro";
 import { getLangFromUrl, useTranslations } from "@i18n/utils";
 import { Icon } from "astro-icon/components";
 import BaseLayout from "./BaseLayout.astro";
+import BotttomCta from "@/components/global/BotttomCta.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -14,9 +15,10 @@ type Props = {
 	frontmatter: any;
 	body: string;
 	seo?: AstroSeoProps;
+	isBlog?: boolean;
 };
 
-const { frontmatter, body, seo } = Astro.props;
+const { frontmatter, body, seo, isBlog = true } = Astro.props;
 
 function getArticleReadingTime(body: string): number {
 	if (!body) return 0;
@@ -36,9 +38,11 @@ const readingTime = getArticleReadingTime(body);
 			<div class="flex flex-col gap-6 pt-20">
 				<Title
 					title={frontmatter.title}
-					subtitle={`Written by: <a href="${frontmatter.author.link}" rel="author">${frontmatter.author.name}</a> on ${frontmatter.pubDate
-						.toString()
-						.slice(0, 10)}`}
+					subtitle={isBlog
+						? `Written by: <a href="${frontmatter.author.link}" rel="author">${frontmatter.author.name}</a> on ${frontmatter.pubDate
+								.toString()
+								.slice(0, 10)}`
+						: ""}
 				/>
 
 				<p class="max-w-2xl text-base text-slate-500">
@@ -76,5 +80,4 @@ const readingTime = getArticleReadingTime(body);
 			<!-- <Comments /> -->
 		</div>
 	</section>
-	<Cta />
 </BaseLayout>
