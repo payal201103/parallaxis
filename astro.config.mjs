@@ -49,6 +49,8 @@ export default defineConfig({
 	// },
 	output: "static",
 	adapter: vercel({
-		isr: true,
+		isr: {
+			expiration: 3600,
+		},
 	}),
 });
