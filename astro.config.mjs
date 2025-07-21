@@ -3,8 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
 import icon from "astro-icon";
 import { defineConfig } from "astro/config";
-
-import node from "@astrojs/node";
+import vercel from "@astrojs/vercel";
 
 // https://astro.build/config
 export default defineConfig({
@@ -45,11 +44,11 @@ export default defineConfig({
 		icon(),
 	],
 
-	experimental: {
-		session: true,
-	},
-
-	adapter: node({
-		mode: "standalone",
+	// experimental: {
+	// 	session: true,
+	// },
+	output: "static",
+	adapter: vercel({
+		isr: true,
 	}),
 });
