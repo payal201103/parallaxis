@@ -1,17 +1,11 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Title from "@components/global/Title.astro";
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
 import { fetchAllProjects } from "@/lib/projects";
 import { Image } from "astro:assets";
 import type { AstroSeoProps } from "@astrolib/seo";
 import BotttomCta from "@/components/global/BotttomCta.astro";
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
-
-// Fetch all projects from Sanity
 const allProjects = await fetchAllProjects();
 
 const seo: AstroSeoProps = {
