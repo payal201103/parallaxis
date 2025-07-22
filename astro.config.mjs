@@ -47,7 +47,7 @@ export default defineConfig({
 	// experimental: {
 	// 	session: true,
 	// },
-	output: "server",
+	output: "static",
 	adapter: vercel({
 		isr: {
 			expiration: 3600,
