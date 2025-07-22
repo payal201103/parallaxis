@@ -32,6 +32,7 @@
 		"astro-portabletext": "^0.11.1",
 		"clsx": "^2.1.1",
 		"gsap": "^3.13.0",
+		"nodemailer": "^7.0.5",
 		"tailwindcss": "3.4.1",
 		"tailwindcss-squircle": "^0.0.1",
 		"tech-stack-icons": "^3.3.2"
@@ -45,6 +46,7 @@
 		"@tailwindcss/aspect-ratio": "0.4.2",
 		"@tailwindcss/forms": "0.5.10",
 		"@tailwindcss/typography": "0.5.16",
+		"@types/nodemailer": "^6.4.17",
 		"@vite-pwa/assets-generator": "0.2.6",
 		"astro-icon": "1.1.5",
 		"prettier": "3.5.2",
