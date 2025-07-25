@@ -1,0 +1,393 @@
+---
+// src/components/consultation/ServicesSection.astro
+
+import { fetchAllServices, type TransformedService } from "@/lib/services";
+import { Icon } from "astro-icon/components";
+
+// Fetch services from Sanity
+let services = [] as TransformedService[];
+try {
+	services = await fetchAllServices();
+} catch (error) {
+	console.error("Failed to fetch services:", error);
+	services = [];
+}
+---
+
+<section class="services-section py-24" aria-labelledby="services-heading">
+	<div class="section">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<!-- Section Header -->
+			<div class="mb-20 text-center">
+				<h2 id="services-heading" class="font-display text-5xl mb-6">Our Services</h2>
+				<p class="mx-auto max-w-3xl text-lg text-slate-600">
+					Comprehensive digital solutions tailored to transform your ideas into reality
+				</p>
+			</div>
+
+			<!-- Services Grid -->
+			{services.length > 0 && (
+				<div class="services-grid" role="region" aria-label="Services offered">
+					{services.map((service, index) => (
+						<article 
+							class="service-item" 
+							style={`--delay: ${index * 0.1}s`}
+							tabindex="0"
+							role="article"
+							aria-labelledby={`service-title-${index}`}
+							aria-describedby={`service-desc-${index}`}
+						>
+							<div class="service-card">
+								<!-- Service Icon -->
+								<div class="service-icon" aria-hidden="true">
+									<Icon name={service.iconName || "ph:gear"} class="w-8 h-8" />
+								</div>
+
+								<!-- Service Content -->
+								<div class="service-content">
+									<h3 id={`service-title-${index}`} class="service-title">{service.title}</h3>
+									{service.tagline && (
+										<p class="service-tagline">{service.tagline}</p>
+									)}
+									<p id={`service-desc-${index}`} class="service-description">{service.description}</p>
+								</div>
+
+								<!-- Technologies -->
+								{service.technologies && service.technologies.length > 0 && (
+									<div class="service-technologies">
+										<h4 class="tech-title">Technologies</h4>
+										<div class="tech-list" role="list" aria-label={`Technologies used for ${service.title}`}>
+											{service.technologies.slice(0, 6).map((tech, techIndex) => (
+												<div class="tech-item" role="listitem" aria-label={`Technology: ${tech.name}`}>
+													<Icon name={tech.iconName || "ph:gear"} class="w-4 h-4" aria-hidden="true" />
+													<span>{tech.name}</span>
+												</div>
+											))}
+											{service.technologies.length > 6 && (
+												<div class="tech-more" role="listitem" aria-label={`${service.technologies.length - 6} additional technologies`}>
+													+{service.technologies.length - 6} more
+												</div>
+											)}
+										</div>
+									</div>
+								)}
+							</div>
+						</article>
+					))}
+				</div>
+			)}
+		</div>
+	</div>
+</section>
+
+<style>
+	.services-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+		gap: 2rem;
+	}
+
+	.service-item {
+		opacity: 0;
+		transform: translateY(30px) translateZ(0);
+		animation: serviceItemFadeIn 0.8s ease-out forwards;
+		animation-delay: var(--delay);
+		will-change: transform, opacity;
+	}
+
+	.service-item:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+		border-radius: 24px;
+	}
+
+	@keyframes serviceItemFadeIn {
+		to {
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	.service-card {
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border-radius: 24px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+		padding: 2rem;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.service-card:hover {
+		transform: translateY(-8px) translateZ(0);
+		box-shadow: 0 20px 40px rgba(31, 38, 135, 0.2);
+	}
+
+	.service-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 60px;
+		height: 60px;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		border-radius: 16px;
+		color: white;
+		margin-bottom: 0.5rem;
+	}
+
+	.service-content {
+		flex: 1;
+	}
+
+	.service-title {
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: #1f2937;
+		margin-bottom: 0.5rem;
+	}
+
+	.service-tagline {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #667eea;
+		margin-bottom: 1rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.service-description {
+		color: #4b5563;
+		line-height: 1.6;
+		font-size: 0.95rem;
+	}
+
+	.service-technologies {
+		border-top: 1px solid rgba(0, 0, 0, 0.1);
+		padding-top: 1.5rem;
+	}
+
+	.tech-title {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #374151;
+		margin-bottom: 1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.tech-title::before {
+		content: '';
+		width: 4px;
+		height: 4px;
+		background: #667eea;
+		border-radius: 50%;
+	}
+
+	.tech-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.tech-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem;
+		background: rgba(102, 126, 234, 0.1);
+		border: 1px solid rgba(102, 126, 234, 0.2);
+		border-radius: 12px;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: #5b21b6;
+		transition: all 0.3s ease;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.tech-item:hover {
+		background: rgba(102, 126, 234, 0.2);
+		transform: translateY(-1px) translateZ(0);
+	}
+
+	.tech-more {
+		padding: 0.5rem 0.75rem;
+		background: rgba(107, 114, 128, 0.1);
+		border: 1px solid rgba(107, 114, 128, 0.2);
+		border-radius: 12px;
+		font-size: 0.8rem;
+		color: #6b7280;
+		font-weight: 500;
+	}
+
+	/* Reduced motion support */
+	@media (prefers-reduced-motion: reduce) {
+		.service-item {
+			animation: none;
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+		
+		.service-card:hover,
+		.tech-item:hover {
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	@media (max-width: 768px) {
+		.services-grid {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.service-card {
+			padding: 1.5rem;
+		}
+
+		.service-title {
+			font-size: 1.25rem;
+		}
+	}
+</style>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	function initServicesSection() {
+		// Respect reduced motion preferences
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		
+		if (!prefersReducedMotion) {
+			// Use IntersectionObserver for better performance
+			if ('IntersectionObserver' in window) {
+				const observer = new IntersectionObserver((entries) => {
+					entries.forEach((entry, entryIndex) => {
+						if (entry.isIntersecting) {
+							const item = entry.target;
+							const index = Array.from(document.querySelectorAll('.service-item')).indexOf(item);
+							
+							// Animate service item
+							gsap.fromTo(item, {
+								opacity: 0,
+								y: 50,
+							}, {
+								opacity: 1,
+								y: 0,
+								duration: 0.8,
+								ease: "power3.out",
+								delay: index * 0.1,
+								force3D: true,
+							});
+
+							// Animate tech items within each service
+							const techItems = item.querySelectorAll(".tech-item");
+							if (techItems.length > 0) {
+								gsap.fromTo(techItems, {
+									opacity: 0,
+									scale: 0.8,
+								}, {
+									opacity: 1,
+									scale: 1,
+									duration: 0.5,
+									ease: "back.out(1.7)",
+									stagger: 0.1,
+									delay: (index * 0.1) + 0.3,
+									force3D: true,
+								});
+							}
+							
+							observer.unobserve(item);
+						}
+					});
+				}, {
+					threshold: 0.1,
+					rootMargin: '0px 0px -50px 0px'
+				});
+
+				// Observe all service items
+				const serviceItems = document.querySelectorAll('.service-item');
+				serviceItems.forEach(item => observer.observe(item));
+			} else {
+				// Fallback for browsers without IntersectionObserver
+				const serviceItems = gsap.utils.toArray(".service-item");
+				
+				serviceItems.forEach((item: any, index) => {
+					gsap.fromTo(item, {
+						opacity: 0,
+						y: 50,
+					}, {
+						opacity: 1,
+						y: 0,
+						duration: 0.8,
+						ease: "power3.out",
+						scrollTrigger: {
+							trigger: item,
+							start: "top 85%",
+							toggleActions: "play none none reverse",
+						},
+						delay: index * 0.1,
+						force3D: true,
+					});
+
+					// Animate tech items within each service
+					const techItems = item.querySelectorAll(".tech-item");
+					gsap.fromTo(techItems, {
+						opacity: 0,
+						scale: 0.8,
+					}, {
+						opacity: 1,
+						scale: 1,
+						duration: 0.5,
+						ease: "back.out(1.7)",
+						stagger: 0.1,
+						scrollTrigger: {
+							trigger: item,
+							start: "top 70%",
+							toggleActions: "play none none reverse",
+						},
+						delay: (index * 0.1) + 0.3,
+						force3D: true,
+					});
+				});
+			}
+		}
+
+		// Enhanced keyboard navigation for service cards
+		const serviceItems = document.querySelectorAll('.service-item');
+		serviceItems.forEach((item, index) => {
+			const elem = item as HTMLElement
+			elem.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowDown' || (e.key === 'ArrowRight' && !e.shiftKey)) {
+					e.preventDefault();
+					const nextItem = serviceItems[index + 1] || serviceItems[0];
+					(nextItem as HTMLElement).focus();
+				} else if (e.key === 'ArrowUp' || (e.key === 'ArrowLeft' && !e.shiftKey)) {
+					e.preventDefault();
+					const prevItem = serviceItems[index - 1] || serviceItems[serviceItems.length - 1];
+					(prevItem as HTMLElement).focus();
+				}
+			});
+		});
+	}
+
+	// Initialize when DOM is ready
+	if (document.readyState === 'loading') {
+		document.addEventListener("DOMContentLoaded", initServicesSection);
+	} else {
+		initServicesSection();
+	}
+	
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", initServicesSection);
+</script>

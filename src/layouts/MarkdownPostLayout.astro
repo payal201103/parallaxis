@@ -1,12 +1,10 @@
 ---
 import { Image } from "astro:assets";
-import Cta from "@/components/blog/Cta.astro";
 import type { AstroSeoProps } from "@astrolib/seo";
 import Title from "@components/global/Title.astro";
 import { getLangFromUrl, useTranslations } from "@i18n/utils";
 import { Icon } from "astro-icon/components";
 import BaseLayout from "./BaseLayout.astro";
-import BotttomCta from "@/components/global/BotttomCta.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);

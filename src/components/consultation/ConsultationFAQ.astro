@@ -1,0 +1,892 @@
+---
+// src/components/consultation/ConsultationFAQ.astro
+
+// FAQ data with consultation-specific questions
+const faqs = [
+	{
+		question: "What are your typical project timelines?",
+		answer: "Project timelines vary based on complexity and scope. Simple websites typically take 2-4 weeks, while complex web applications can take 8-16 weeks. Mobile apps usually require 12-20 weeks. We provide detailed timelines during our initial consultation.",
+	},
+	{
+		question: "How much do your services cost?",
+		answer: "Our pricing depends on the project scope, complexity, and requirements. Web development projects start from $5,000, mobile apps from $15,000, and custom software solutions from $10,000. We offer transparent pricing with no hidden fees and provide detailed quotes after understanding your needs.",
+	},
+	{
+		question: "Do you provide ongoing support and maintenance?",
+		answer: "Yes, we offer comprehensive support and maintenance packages. This includes regular updates, security patches, bug fixes, and feature enhancements. Our support plans start at $500/month and can be customized based on your requirements.",
+	},
+	{
+		question: "What technologies do you work with?",
+		answer: "We work with modern technologies including React, Next.js, Node.js, Python, React Native, Flutter, PostgreSQL, MongoDB, AWS, and more. Our team stays updated with the latest tech trends to deliver cutting-edge solutions.",
+	},
+	{
+		question: "Can you integrate with existing systems?",
+		answer: "Absolutely! We specialize in API integrations and can connect your new solution with existing CRMs, ERPs, payment systems, and third-party services. We ensure seamless data flow and compatibility across all your business tools.",
+	},
+	{
+		question: "Do you work with startups or only established companies?",
+		answer: "We work with businesses of all sizes, from early-stage startups to enterprise companies. We understand the unique challenges faced by different business stages and tailor our approach accordingly.",
+	},
+	{
+		question: "What's included in your free consultation?",
+		answer: "Our free consultation includes project scope analysis, technology recommendations, rough timeline estimates, and a ballpark cost estimate. We'll also discuss your business goals and provide strategic insights on how technology can help achieve them.",
+	},
+	{
+		question: "How do you ensure project quality and deadlines?",
+		answer: "We follow agile development methodologies with regular sprint reviews and client updates. Our team conducts thorough testing at every stage, and we maintain transparent communication throughout the project lifecycle to ensure quality and timely delivery.",
+	},
+];
+---
+
+<section class="consultation-faq py-24" aria-labelledby="faq-heading">
+	<div class="section">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<!-- Section Header -->
+			<div class="mb-20 text-center">
+				<div class="section-badge">
+					<span>Frequently Asked Questions</span>
+				</div>
+				<h2 id="faq-heading" class="mb-6 font-display text-5xl text-gray-900">FAQ</h2>
+				<p class="mx-auto max-w-3xl text-lg text-slate-600">Get answers to common questions about our services, pricing, and process</p>
+			</div>
+
+			<div class="consultation-faq-container">
+				<!-- FAQ List -->
+				<div class="faq-wrapper" role="region" aria-label="Frequently asked questions">
+					{
+						faqs.map((faq, index) => (
+							<div class="faq-item" style={`--delay: ${index * 0.1}s`} data-index={index}>
+								<h3>
+									<button
+										class="faq-question"
+										aria-expanded="false"
+										data-faq-toggle={index}
+										aria-controls={`faq-answer-${index}`}
+										id={`faq-question-${index}`}
+										type="button">
+										<span class="question-text">{faq.question}</span>
+										<div class="icon-wrapper" aria-hidden="true">
+											<svg
+												class="chevron-icon"
+												width="20"
+												height="20"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												aria-hidden="true">
+												<path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+											</svg>
+										</div>
+									</button>
+								</h3>
+								<div
+									class="faq-answer"
+									data-faq-answer={index}
+									id={`faq-answer-${index}`}
+									role="region"
+									aria-labelledby={`faq-question-${index}`}>
+									<div class="answer-content">
+										<p>{faq.answer}</p>
+									</div>
+								</div>
+							</div>
+						))
+					}
+				</div>
+
+				<!-- CTA Section -->
+				<div class="faq-cta-section">
+					<div class="cta-content">
+						<h3 class="cta-title">Still have questions?</h3>
+						<p class="cta-description">We're here to help! Get in touch for a free consultation.</p>
+						<a href="/consultation" class="cta-button">
+							<span>Get in Touch</span>
+							<svg class="cta-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+								<path d="M5 12h14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+								<path d="M12 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+							</svg>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.section-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.75rem 1.5rem;
+		background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+		border: 1px solid rgba(102, 126, 234, 0.2);
+		border-radius: 50px;
+		margin-bottom: 2rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #5b21b6;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+
+	.consultation-faq-container {
+		display: flex;
+		flex-direction: column;
+		gap: 4rem;
+	}
+
+	.faq-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		max-width: 4xl;
+		margin: 0 auto;
+		width: 100%;
+	}
+
+	.faq-item {
+		opacity: 0;
+		transform: translateY(30px) translateZ(0);
+		animation: faqItemFadeIn 0.8s ease-out forwards;
+		animation-delay: var(--delay);
+		will-change: transform, opacity;
+	}
+
+	.faq-item:focus-within {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+		border-radius: 20px;
+	}
+
+	@keyframes faqItemFadeIn {
+		to {
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	.faq-question {
+		width: 100%;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(0, 0, 0, 0.1);
+		border-radius: 20px;
+		padding: 1.5rem 2rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		cursor: pointer;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		color: #1f2937;
+		font-size: 1.1rem;
+		font-weight: 600;
+		text-align: left;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.faq-question:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.faq-question:hover {
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+		border-color: rgba(102, 126, 234, 0.3);
+		transform: translateY(-2px) translateZ(0);
+		box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+	}
+
+	.faq-question[aria-expanded="true"] {
+		background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+		border-color: rgba(102, 126, 234, 0.4);
+		border-bottom-left-radius: 4px;
+		border-bottom-right-radius: 4px;
+	}
+
+	.question-text {
+		flex: 1;
+		line-height: 1.4;
+	}
+
+	.icon-wrapper {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		background: rgba(102, 126, 234, 0.1);
+		border-radius: 12px;
+		transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border: 1px solid rgba(102, 126, 234, 0.2);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.faq-question:hover .icon-wrapper {
+		background: rgba(102, 126, 234, 0.3);
+		border-color: rgba(102, 126, 234, 0.4);
+	}
+
+	.chevron-icon {
+		color: #667eea;
+		transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.faq-question[aria-expanded="true"] .chevron-icon {
+		transform: rotate(180deg) translateZ(0);
+	}
+
+	.faq-answer {
+		max-height: 0;
+		overflow: hidden;
+		transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(0, 0, 0, 0.1);
+		border-top: none;
+		border-bottom-left-radius: 20px;
+		border-bottom-right-radius: 20px;
+		margin-top: -1px;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+		will-change: max-height;
+	}
+
+	.faq-answer.open {
+		max-height: 500px;
+		border-color: rgba(102, 126, 234, 0.2);
+	}
+
+	.answer-content {
+		padding: 1rem 2rem 2rem 2rem;
+		opacity: 0;
+		transform: translateY(-10px) translateZ(0);
+		transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform, opacity;
+	}
+
+	.faq-answer.open .answer-content {
+		opacity: 1;
+		transform: translateY(0) translateZ(0);
+		transition-delay: 0.1s;
+	}
+
+	.answer-content p {
+		color: #4b5563;
+		line-height: 1.8;
+		font-size: 1rem;
+		margin: 0;
+		letter-spacing: 0.01em;
+	}
+
+	/* CTA Section */
+	.faq-cta-section {
+		display: flex;
+		justify-content: center;
+	}
+
+	.cta-content {
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(248, 250, 252, 0.05));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 24px;
+		padding: 3rem;
+		text-align: center;
+		max-width: 600px;
+		width: 100%;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.cta-content:hover {
+		transform: translateY(-4px) translateZ(0);
+		box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+		border-color: rgba(102, 126, 234, 0.3);
+	}
+
+	.cta-title {
+		font-size: 2rem;
+		font-weight: 700;
+		color: #1f2937;
+		margin-bottom: 1rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		/* Fallback for browsers that don't support background-clip */
+		color: #667eea;
+	}
+
+	.cta-description {
+		color: #6b7280;
+		font-size: 1.1rem;
+		line-height: 1.6;
+		margin-bottom: 2rem;
+	}
+
+	.cta-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem 2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		text-decoration: none;
+		border-radius: 16px;
+		font-weight: 600;
+		font-size: 1.1rem;
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.cta-button:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.cta-button:hover {
+		transform: translateY(-4px) scale(1.02) translateZ(0);
+		box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+	}
+
+	.cta-icon {
+		transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.cta-button:hover .cta-icon {
+		transform: translateX(4px) translateZ(0);
+	}
+
+	/* Reduced motion support */
+	@media (prefers-reduced-motion: reduce) {
+		.faq-item {
+			animation: none;
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+
+		.faq-question:hover,
+		.cta-content:hover,
+		.cta-button:hover {
+			transform: translateZ(0);
+		}
+
+		.chevron-icon,
+		.answer-content,
+		.cta-icon {
+			transition: none;
+		}
+
+		.faq-question[aria-expanded="true"] .chevron-icon {
+			transform: rotate(180deg) translateZ(0);
+		}
+
+		.cta-button:hover .cta-icon {
+			transform: translateZ(0);
+		}
+	}
+
+	/* High contrast support */
+	@media (prefers-contrast: high) {
+		.faq-question,
+		.faq-answer,
+		.cta-content {
+			border: 2px solid #000;
+		}
+
+		.faq-question:focus,
+		.cta-button:focus {
+			outline: 3px solid #000;
+		}
+
+		.icon-wrapper {
+			border: 1px solid #000;
+		}
+	}
+
+	/* Responsive Design */
+	@media (max-width: 768px) {
+		.faq-question {
+			padding: 1.25rem 1.5rem;
+			font-size: 1rem;
+		}
+
+		.answer-content {
+			padding: 1rem 1.5rem 1.75rem 1.5rem;
+		}
+
+		.answer-content p {
+			font-size: 0.95rem;
+			line-height: 1.7;
+		}
+
+		.cta-content {
+			padding: 2rem;
+			margin: 0 1rem;
+		}
+
+		.cta-title {
+			font-size: 1.75rem;
+		}
+
+		.cta-description {
+			font-size: 1rem;
+		}
+
+		.cta-button {
+			padding: 0.875rem 1.5rem;
+			font-size: 1rem;
+		}
+
+		.icon-wrapper {
+			width: 36px;
+			height: 36px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.faq-question {
+			padding: 1rem 1.25rem;
+			font-size: 0.95rem;
+		}
+
+		.question-text {
+			padding-right: 1rem;
+		}
+
+		.answer-content {
+			padding: 1rem 1.25rem 1.5rem 1.25rem;
+		}
+
+		.cta-content {
+			padding: 1.5rem;
+		}
+
+		.cta-title {
+			font-size: 1.5rem;
+		}
+
+		.icon-wrapper {
+			width: 32px;
+			height: 32px;
+		}
+
+		.chevron-icon {
+			width: 16px;
+			height: 16px;
+		}
+	}
+
+	/* High-quality animations */
+	@media (prefers-reduced-motion: no-preference) {
+		.faq-item:nth-child(even) {
+			animation-delay: calc(var(--delay) + 0.05s);
+		}
+	}
+</style>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	function initConsultationFAQ() {
+		// Respect reduced motion preferences
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		let currentOpenIndex: number | null = null;
+
+		// FAQ toggle functionality
+		function setupFAQToggles() {
+			const faqButtons = document.querySelectorAll("[data-faq-toggle]");
+
+			faqButtons.forEach((button) => {
+				button.addEventListener("click", () => {
+					const index = parseInt(button.getAttribute("data-faq-toggle") || "0");
+					toggleFAQ(index);
+				});
+			});
+		}
+
+		function toggleFAQ(index: number) {
+			const button = document.querySelector(`[data-faq-toggle="${index}"]`);
+			const answer = document.querySelector(`[data-faq-answer="${index}"]`);
+
+			if (!button || !answer) return;
+
+			const isCurrentlyOpen = currentOpenIndex === index;
+
+			// Close any currently open FAQ
+			if (currentOpenIndex !== null && currentOpenIndex !== index) {
+				closeFAQ(currentOpenIndex);
+			}
+
+			if (isCurrentlyOpen) {
+				closeFAQ(index);
+				currentOpenIndex = null;
+			} else {
+				openFAQ(index);
+				currentOpenIndex = index;
+			}
+		}
+
+		function openFAQ(index: number) {
+			const button = document.querySelector(`[data-faq-toggle="${index}"]`);
+			const answer = document.querySelector(`[data-faq-answer="${index}"]`) as HTMLElement;
+			const content = answer?.querySelector(".answer-content") as HTMLElement;
+
+			if (!button || !answer || !content) return;
+
+			// Set ARIA state
+			button.setAttribute("aria-expanded", "true");
+
+			// Add open class for CSS transitions
+			answer.classList.add("open");
+
+			if (!prefersReducedMotion) {
+				// Animate with GSAP for better control
+				gsap.set(answer, { maxHeight: "none" });
+				const height = answer.scrollHeight;
+				gsap.set(answer, { maxHeight: 0 });
+
+				gsap.to(answer, {
+					maxHeight: height,
+					duration: 0.4,
+					ease: "power3.out",
+					force3D: true,
+				});
+
+				gsap.to(content, {
+					opacity: 1,
+					y: 0,
+					duration: 0.3,
+					delay: 0.1,
+					ease: "power2.out",
+					force3D: true,
+				});
+			} else {
+				// Instant for reduced motion
+				answer.style.maxHeight = answer.scrollHeight + "px";
+				content.style.opacity = "1";
+				content.style.transform = "translateY(0)";
+			}
+
+			// Announce to screen readers
+			announceChange(`Expanded: ${button.querySelector(".question-text")?.textContent}`);
+		}
+
+		function closeFAQ(index: number) {
+			const button = document.querySelector(`[data-faq-toggle="${index}"]`);
+			const answer = document.querySelector(`[data-faq-answer="${index}"]`) as HTMLElement;
+			const content = answer?.querySelector(".answer-content") as HTMLElement;
+
+			if (!button || !answer || !content) return;
+
+			// Set ARIA state
+			button.setAttribute("aria-expanded", "false");
+
+			if (!prefersReducedMotion) {
+				gsap.to(content, {
+					opacity: 0,
+					y: -10,
+					duration: 0.2,
+					ease: "power2.in",
+					force3D: true,
+				});
+
+				gsap.to(answer, {
+					maxHeight: 0,
+					duration: 0.3,
+					delay: 0.1,
+					ease: "power3.in",
+					force3D: true,
+					onComplete: () => {
+						answer.classList.remove("open");
+					},
+				});
+			} else {
+				// Instant for reduced motion
+				answer.style.maxHeight = "0";
+				content.style.opacity = "0";
+				content.style.transform = "translateY(-10px)";
+				answer.classList.remove("open");
+			}
+
+			// Announce to screen readers
+			announceChange(`Collapsed: ${button.querySelector(".question-text")?.textContent}`);
+		}
+
+		// Announce changes to screen readers
+		function announceChange(message: string) {
+			const announcement = document.createElement("div");
+			announcement.setAttribute("aria-live", "polite");
+			announcement.setAttribute("aria-atomic", "true");
+			announcement.className = "sr-only";
+			announcement.textContent = message;
+
+			document.body.appendChild(announcement);
+			setTimeout(() => document.body.removeChild(announcement), 1000);
+		}
+
+		// Enhanced scroll animations
+		function setupScrollAnimations() {
+			if (prefersReducedMotion) return;
+
+			// Use IntersectionObserver for better performance
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								const item = entry.target;
+								const index = Array.from(document.querySelectorAll(".faq-item")).indexOf(item);
+
+								gsap.fromTo(
+									item,
+									{
+										opacity: 0,
+										y: 50,
+									},
+									{
+										opacity: 1,
+										y: 0,
+										duration: 0.8,
+										ease: "power3.out",
+										delay: index * 0.1,
+										force3D: true,
+									}
+								);
+
+								observer.unobserve(item);
+							}
+						});
+					},
+					{
+						threshold: 0.1,
+						rootMargin: "0px 0px -50px 0px",
+					}
+				);
+
+				const faqItems = document.querySelectorAll(".faq-item");
+				faqItems.forEach((item) => observer.observe(item));
+			} else {
+				// Fallback for browsers without IntersectionObserver
+				const faqItems = gsap.utils.toArray(".faq-item");
+
+				faqItems.forEach((item: any, index) => {
+					gsap.fromTo(
+						item,
+						{
+							opacity: 0,
+							y: 50,
+						},
+						{
+							opacity: 1,
+							y: 0,
+							duration: 0.8,
+							ease: "power3.out",
+							scrollTrigger: {
+								trigger: item,
+								start: "top 85%",
+								toggleActions: "play none none reverse",
+							},
+							delay: index * 0.1,
+							force3D: true,
+						}
+					);
+				});
+			}
+
+			// Animate CTA section
+			const ctaSection = document.querySelector(".cta-content");
+			if (ctaSection) {
+				gsap.fromTo(
+					ctaSection,
+					{
+						opacity: 0,
+						y: 60,
+						scale: 0.95,
+					},
+					{
+						opacity: 1,
+						y: 0,
+						scale: 1,
+						duration: 1,
+						ease: "back.out(1.7)",
+						scrollTrigger: {
+							trigger: ctaSection,
+							start: "top 85%",
+							toggleActions: "play none none reverse",
+						},
+						force3D: true,
+					}
+				);
+			}
+		}
+
+		// Enhanced keyboard navigation support
+		function setupKeyboardNavigation() {
+			const faqButtons = document.querySelectorAll("[data-faq-toggle]");
+
+			faqButtons.forEach((button, index) => {
+				button.addEventListener("keydown", (e) => {
+					const key = (e as KeyboardEvent).key;
+
+					if (key === "ArrowDown") {
+						e.preventDefault();
+						const nextIndex = (index + 1) % faqButtons.length;
+						(faqButtons[nextIndex] as HTMLElement).focus();
+					} else if (key === "ArrowUp") {
+						e.preventDefault();
+						const prevIndex = index === 0 ? faqButtons.length - 1 : index - 1;
+						(faqButtons[prevIndex] as HTMLElement).focus();
+					} else if (key === "Home") {
+						e.preventDefault();
+						(faqButtons[0] as HTMLElement).focus();
+					} else if (key === "End") {
+						e.preventDefault();
+						(faqButtons[faqButtons.length - 1] as HTMLElement).focus();
+					}
+				});
+			});
+		}
+
+		// Enhanced hover effects
+		function setupHoverEffects() {
+			if (prefersReducedMotion) return;
+
+			const faqButtons = document.querySelectorAll(".faq-question");
+
+			faqButtons.forEach((button) => {
+				const iconWrapper = button.querySelector(".icon-wrapper");
+
+				button.addEventListener("mouseenter", () => {
+					gsap.to(iconWrapper, {
+						scale: 1.1,
+						rotation: 5,
+						duration: 0.3,
+						ease: "back.out(1.7)",
+						force3D: true,
+					});
+				});
+
+				button.addEventListener("mouseleave", () => {
+					gsap.to(iconWrapper, {
+						scale: 1,
+						rotation: 0,
+						duration: 0.3,
+						ease: "back.out(1.7)",
+						force3D: true,
+					});
+				});
+			});
+
+			// CTA button magnetic effect (desktop only)
+			const ctaButton = document.querySelector(".cta-button");
+			if (ctaButton && window.innerWidth > 768) {
+				const magneticMove = (e: MouseEvent) => {
+					const rect = (ctaButton as Element).getBoundingClientRect();
+					const x = e.clientX - rect.left - rect.width / 2;
+					const y = e.clientY - rect.top - rect.height / 2;
+					gsap.to(ctaButton, {
+						x: x * 0.1,
+						y: y * 0.1,
+						duration: 0.3,
+						ease: "power2.out",
+						force3D: true,
+					});
+				};
+
+				const magneticLeave = () => {
+					gsap.to(ctaButton, {
+						x: 0,
+						y: 0,
+						duration: 0.5,
+						ease: "elastic.out(1, 0.3)",
+						force3D: true,
+					});
+				};
+
+				ctaButton.addEventListener("mousemove", magneticMove);
+				ctaButton.addEventListener("mouseleave", magneticLeave);
+			}
+		}
+
+		// Performance monitoring
+		function performanceMonitoring() {
+			if ("performance" in window) {
+				const startTime = performance.now();
+
+				// Use requestIdleCallback if available for non-critical work
+				const runWhenIdle = window.requestIdleCallback || setTimeout;
+
+				runWhenIdle(() => {
+					const endTime = performance.now();
+					console.log(`ConsultationFAQ initialized in ${endTime - startTime}ms`);
+
+					// Could send to analytics service
+					if (typeof gtag !== "undefined") {
+						gtag("event", "component_load", {
+							event_category: "performance",
+							event_label: "consultation_faq",
+							value: Math.round(endTime - startTime),
+						});
+					}
+				});
+			}
+		}
+
+		// Initialize all functionality
+		setupFAQToggles();
+		setupScrollAnimations();
+		setupKeyboardNavigation();
+		setupHoverEffects();
+		performanceMonitoring();
+
+		// Cleanup function for Astro page transitions
+		const cleanup = () => {
+			// Clear any running GSAP animations
+			gsap.killTweensOf("*");
+
+			// Remove event listeners if needed
+			const faqButtons = document.querySelectorAll("[data-faq-toggle]");
+			faqButtons.forEach((button) => {
+				const newButton = button.cloneNode(true);
+				button.parentNode?.replaceChild(newButton, button);
+			});
+		};
+
+		// Store cleanup function for later use
+		(window as any).__faqCleanup = cleanup;
+	}
+
+	// Initialize when DOM is ready
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initConsultationFAQ);
+	} else {
+		initConsultationFAQ();
+	}
+
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", () => {
+		// Cleanup previous instance
+		if ((window as any).__faqCleanup) {
+			(window as any).__faqCleanup();
+		}
+		initConsultationFAQ();
+	});
+</script>

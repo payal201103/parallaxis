@@ -1,0 +1,1074 @@
+---
+import { sanityFetch } from "@/lib/sanity-config";
+
+// Fetch testimonials from Sanity CMS
+const testimonialsQuery = `*[_type == "testimonial"] | order(_createdAt desc) {
+  name,
+  company,
+  feedback,
+  image {
+    asset-> {
+      url
+    }
+  }
+}`;
+
+let testimonials = [];
+try {
+	testimonials = await sanityFetch(testimonialsQuery);
+} catch (error) {
+	console.error("Failed to fetch testimonials:", error);
+	testimonials = [];
+}
+---
+
+<section class="testimonials-carousel py-24" aria-labelledby="testimonials-heading">
+	<div class="section">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<div class="mb-20 text-center">
+				<h2 id="testimonials-heading" class="mb-6 font-display text-5xl">Testimonials</h2>
+				<p class="mx-auto max-w-3xl text-lg text-slate-600">Hear from the businesses we've partnered with and helped succeed</p>
+			</div>
+
+			{
+				testimonials.length > 0 && (
+					<div class="carousel-3d-container">
+						<div
+							class="cards-stack"
+							id="cards-stack"
+							role="region"
+							aria-label="Customer testimonials carousel"
+							aria-live="polite"
+							aria-atomic="false">
+							{testimonials.map((testimonial, index) => (
+								<article
+									class="testimonial-card-3d"
+									data-index={index}
+									style={`--card-index: ${index};`}
+									role="group"
+									aria-labelledby={`testimonial-name-${index}`}
+									aria-describedby={`testimonial-text-${index}`}
+									tabindex={index === 0 ? "0" : "-1"}>
+									<div class="card-background" aria-hidden="true" />
+									<div class="author-avatar-top" aria-hidden="true">
+										{testimonial.image?.asset?.url ? (
+											<img
+												src={testimonial.image.asset.url}
+												alt=""
+												class="avatar-image"
+												loading={index < 3 ? "eager" : "lazy"}
+												decoding="async"
+											/>
+										) : (
+											<div class="avatar-initials" aria-hidden="true">
+												{testimonial.name
+													.split(" ")
+													.map((n) => n[0])
+													.join("")}
+											</div>
+										)}
+									</div>
+									<h3 id={`testimonial-name-${index}`} class="author-name-top">
+										{testimonial.name}
+									</h3>
+									<div class="testimonial-content">
+										<blockquote id={`testimonial-text-${index}`} class="testimonial-text">
+											"{testimonial.feedback}"
+										</blockquote>
+									</div>
+									<div class="company-info">
+										<p class="company-name">{testimonial.company}</p>
+									</div>
+								</article>
+							))}
+						</div>
+
+						<div class="carousel-controls" role="group" aria-label="Carousel navigation">
+							<button class="control-btn prev-btn" id="prev-btn" aria-label="Previous testimonial" type="button">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+									<path d="M15 18L9 12L15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</button>
+							<div class="dots-container" id="dots-container" role="tablist" aria-label="Testimonial indicators">
+								{testimonials.map((_, index) => (
+									<button
+										class="dot"
+										data-index={index}
+										role="tab"
+										aria-selected={index === 0 ? "true" : "false"}
+										aria-label={`Go to testimonial ${index + 1}`}
+										aria-controls={`testimonial-text-${index}`}
+										type="button"
+										tabindex={index === 0 ? "0" : "-1"}
+									/>
+								))}
+							</div>
+							<button class="control-btn next-btn" id="next-btn" aria-label="Next testimonial" type="button">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+									<path d="M9 18L15 12L9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</button>
+						</div>
+					</div>
+				)
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.carousel-3d-container {
+		position: relative;
+		height: 500px;
+		perspective: 1200px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3rem;
+	}
+
+	.cards-stack {
+		position: relative;
+		width: 100%;
+		height: 400px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.testimonial-card-3d {
+		position: absolute;
+		width: 500px;
+		height: 350px;
+		border-radius: 24px;
+		transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 2rem;
+		text-align: center;
+		transform-style: preserve-3d;
+		backface-visibility: hidden;
+		will-change: transform, opacity, filter;
+		transform: translateZ(0);
+	}
+
+	.testimonial-card-3d:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.testimonial-card-3d[data-position="center"] {
+		z-index: 3;
+		transform: translateX(0) translateZ(0) scale(1);
+		filter: blur(0px);
+		opacity: 1;
+	}
+
+	.testimonial-card-3d[data-position="left"] {
+		z-index: 2;
+		transform: translateX(-120px) translateZ(-100px) rotateY(15deg) scale(0.85);
+		filter: blur(2px);
+		opacity: 0.7;
+	}
+
+	.testimonial-card-3d[data-position="right"] {
+		z-index: 2;
+		transform: translateX(120px) translateZ(-100px) rotateY(-15deg) scale(0.85);
+		filter: blur(2px);
+		opacity: 0.7;
+	}
+
+	.testimonial-card-3d[data-position="hidden-left"] {
+		z-index: 1;
+		transform: translateX(-240px) translateZ(-200px) rotateY(25deg) scale(0.7);
+		filter: blur(4px);
+		opacity: 0.4;
+	}
+
+	.testimonial-card-3d[data-position="hidden-right"] {
+		z-index: 1;
+		transform: translateX(240px) translateZ(-200px) rotateY(-25deg) scale(0.7);
+		filter: blur(4px);
+		opacity: 0.4;
+	}
+
+	.testimonial-card-3d[data-position="hidden"] {
+		z-index: 0;
+		transform: translateX(0) translateZ(-300px) scale(0.5);
+		filter: blur(6px);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.card-background {
+		position: absolute;
+		inset: 0;
+		border-radius: 24px;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		box-shadow:
+			0 20px 40px rgba(31, 38, 135, 0.15),
+			0 8px 16px rgba(31, 38, 135, 0.1);
+	}
+
+	.testimonial-card-3d[data-position="center"] .card-background {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		box-shadow:
+			0 25px 50px rgba(102, 126, 234, 0.3),
+			0 12px 24px rgba(118, 75, 162, 0.2);
+	}
+
+	.author-avatar-top {
+		width: 80px;
+		height: 80px;
+		border-radius: 50%;
+		overflow: hidden;
+		margin-bottom: 1rem;
+		border: 3px solid rgba(255, 255, 255, 0.3);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		z-index: 2;
+		position: relative;
+	}
+
+	.avatar-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.avatar-initials {
+		color: white;
+		font-weight: 700;
+		font-size: 1.5rem;
+	}
+
+	.author-name-top {
+		font-size: 1.5rem;
+		font-weight: 700;
+		margin-bottom: 1.5rem;
+		color: #1f2937;
+		z-index: 2;
+		position: relative;
+	}
+
+	.testimonial-card-3d[data-position="center"] .author-name-top {
+		color: white;
+	}
+
+	.testimonial-content {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 2;
+		position: relative;
+	}
+
+	.testimonial-text {
+		font-size: 1.1rem;
+		line-height: 1.6;
+		color: #4b5563;
+		font-style: italic;
+		margin: 0;
+	}
+
+	.testimonial-card-3d[data-position="center"] .testimonial-text {
+		color: rgba(255, 255, 255, 0.95);
+		font-size: 1.2rem;
+	}
+
+	.company-info {
+		margin-top: 1rem;
+		z-index: 2;
+		position: relative;
+	}
+
+	.company-name {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #6b7280;
+		margin: 0;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.testimonial-card-3d[data-position="center"] .company-name {
+		color: rgba(255, 255, 255, 0.8);
+	}
+
+	.carousel-controls {
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+	}
+
+	.control-btn {
+		width: 50px;
+		height: 50px;
+		border-radius: 50%;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #667eea;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.control-btn:hover:not(:disabled) {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		transform: scale(1.1) translateZ(0);
+	}
+
+	.control-btn:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.control-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+		transform: translateZ(0);
+	}
+
+	.dots-container {
+		display: flex;
+		gap: 0.75rem;
+	}
+
+	.dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: #cbd5e1;
+		border: none;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.dot:focus {
+		outline: 2px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.dot.active,
+	.dot[aria-selected="true"] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		transform: scale(1.3) translateZ(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.testimonial-card-3d {
+			transition: opacity 0.3s ease;
+		}
+
+		.testimonial-card-3d[data-position="center"] {
+			transform: translateX(0) translateZ(0) scale(1);
+			filter: none;
+		}
+
+		.testimonial-card-3d[data-position="left"],
+		.testimonial-card-3d[data-position="right"],
+		.testimonial-card-3d[data-position="hidden-left"],
+		.testimonial-card-3d[data-position="hidden-right"] {
+			transform: translateX(0) translateZ(0) scale(0.95);
+			filter: none;
+			opacity: 0.3;
+		}
+
+		.testimonial-card-3d[data-position="hidden"] {
+			transform: translateX(0) translateZ(0) scale(0.95);
+			filter: none;
+			opacity: 0;
+		}
+
+		.control-btn:hover:not(:disabled) {
+			transform: translateZ(0);
+		}
+
+		.dot.active,
+		.dot[aria-selected="true"] {
+			transform: translateZ(0);
+		}
+	}
+
+	@media (prefers-contrast: high) {
+		.testimonial-card-3d {
+			border: 2px solid #000;
+		}
+
+		.control-btn {
+			border: 2px solid #000;
+		}
+
+		.dot {
+			border: 1px solid #000;
+		}
+	}
+
+	@media (max-width: 1200px) {
+		.testimonial-card-3d {
+			width: 450px;
+			height: 320px;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-110px) translateZ(-90px) rotateY(12deg) scale(0.85);
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(110px) translateZ(-90px) rotateY(-12deg) scale(0.85);
+		}
+
+		.testimonial-card-3d[data-position="hidden-left"] {
+			transform: translateX(-220px) translateZ(-180px) rotateY(20deg) scale(0.7);
+		}
+
+		.testimonial-card-3d[data-position="hidden-right"] {
+			transform: translateX(220px) translateZ(-180px) rotateY(-20deg) scale(0.7);
+		}
+	}
+
+	@media (max-width: 1024px) {
+		.carousel-3d-container {
+			height: 480px;
+		}
+
+		.cards-stack {
+			height: 380px;
+		}
+
+		.testimonial-card-3d {
+			width: 400px;
+			height: 300px;
+			padding: 1.75rem;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-90px) translateZ(-80px) rotateY(10deg) scale(0.88);
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(90px) translateZ(-80px) rotateY(-10deg) scale(0.88);
+		}
+
+		.testimonial-card-3d[data-position="hidden-left"] {
+			transform: translateX(-180px) translateZ(-160px) rotateY(18deg) scale(0.75);
+			opacity: 0.3;
+		}
+
+		.testimonial-card-3d[data-position="hidden-right"] {
+			transform: translateX(180px) translateZ(-160px) rotateY(-18deg) scale(0.75);
+			opacity: 0.3;
+		}
+
+		.author-avatar-top {
+			width: 70px;
+			height: 70px;
+		}
+
+		.author-name-top {
+			font-size: 1.4rem;
+			margin-bottom: 1.25rem;
+		}
+
+		.testimonial-text {
+			font-size: 1.05rem;
+		}
+
+		.testimonial-card-3d[data-position="center"] .testimonial-text {
+			font-size: 1.15rem;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.carousel-3d-container {
+			height: 500px;
+			gap: 2rem;
+		}
+
+		.cards-stack {
+			height: 400px;
+		}
+
+		.testimonial-card-3d {
+			width: 90vw;
+			max-width: 380px;
+			height: 350px;
+			padding: 2rem;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-60px) translateZ(-50px) rotateY(8deg) scale(0.85);
+			filter: blur(1.5px);
+			opacity: 0.6;
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(60px) translateZ(-50px) rotateY(-8deg) scale(0.85);
+			filter: blur(1.5px);
+			opacity: 0.6;
+		}
+
+		.testimonial-card-3d[data-position="hidden-left"],
+		.testimonial-card-3d[data-position="hidden-right"] {
+			opacity: 0;
+			pointer-events: none;
+			transform: translateX(0) translateZ(-300px) scale(0.5);
+		}
+
+		.author-avatar-top {
+			width: 80px;
+			height: 80px;
+		}
+
+		.author-name-top {
+			font-size: 1.5rem;
+			margin-bottom: 1.25rem;
+		}
+
+		.testimonial-text {
+			font-size: 1.1rem;
+			line-height: 1.6;
+		}
+
+		.testimonial-card-3d[data-position="center"] .testimonial-text {
+			font-size: 1.25rem;
+		}
+
+		.company-name {
+			font-size: 0.9rem;
+		}
+
+		.carousel-controls {
+			gap: 1.5rem;
+		}
+
+		.control-btn {
+			width: 50px;
+			height: 50px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.carousel-3d-container {
+			height: 480px;
+			gap: 1.5rem;
+		}
+
+		.cards-stack {
+			height: 380px;
+		}
+
+		.testimonial-card-3d {
+			width: 85vw;
+			max-width: 350px;
+			height: 320px;
+			padding: 1.75rem;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-45px) translateZ(-40px) rotateY(6deg) scale(0.82);
+			filter: blur(1px);
+			opacity: 0.5;
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(45px) translateZ(-40px) rotateY(-6deg) scale(0.82);
+			filter: blur(1px);
+			opacity: 0.5;
+		}
+
+		.author-avatar-top {
+			width: 75px;
+			height: 75px;
+		}
+
+		.avatar-initials {
+			font-size: 1.4rem;
+		}
+
+		.author-name-top {
+			font-size: 1.4rem;
+			margin-bottom: 1rem;
+		}
+
+		.testimonial-text {
+			font-size: 1.05rem;
+			line-height: 1.5;
+		}
+
+		.testimonial-card-3d[data-position="center"] .testimonial-text {
+			font-size: 1.2rem;
+		}
+
+		.company-name {
+			font-size: 0.85rem;
+		}
+
+		.carousel-controls {
+			gap: 1.25rem;
+		}
+
+		.control-btn {
+			width: 48px;
+			height: 48px;
+		}
+
+		.dot {
+			width: 10px;
+			height: 10px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.carousel-3d-container {
+			height: 460px;
+			gap: 1.25rem;
+			padding: 0 0.5rem;
+		}
+
+		.cards-stack {
+			height: 360px;
+		}
+
+		.testimonial-card-3d {
+			width: 90vw;
+			max-width: 320px;
+			height: 300px;
+			padding: 1.5rem;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-30px) translateZ(-30px) rotateY(4deg) scale(0.8);
+			filter: blur(0.5px);
+			opacity: 0.4;
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(30px) translateZ(-30px) rotateY(-4deg) scale(0.8);
+			filter: blur(0.5px);
+			opacity: 0.4;
+		}
+
+		.author-avatar-top {
+			width: 70px;
+			height: 70px;
+			margin-bottom: 1rem;
+		}
+
+		.avatar-initials {
+			font-size: 1.3rem;
+		}
+
+		.author-name-top {
+			font-size: 1.3rem;
+			margin-bottom: 0.75rem;
+		}
+
+		.testimonial-text {
+			font-size: 1rem;
+			line-height: 1.4;
+		}
+
+		.testimonial-card-3d[data-position="center"] .testimonial-text {
+			font-size: 1.15rem;
+		}
+
+		.company-name {
+			font-size: 0.8rem;
+		}
+
+		.control-btn {
+			width: 45px;
+			height: 45px;
+		}
+
+		.control-btn svg {
+			width: 18px;
+			height: 18px;
+		}
+
+		.dots-container {
+			gap: 0.6rem;
+		}
+
+		.dot {
+			width: 9px;
+			height: 9px;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.carousel-3d-container {
+			height: 440px;
+			padding: 0 0.25rem;
+		}
+
+		.cards-stack {
+			height: 340px;
+		}
+
+		.testimonial-card-3d {
+			width: 95vw;
+			max-width: 300px;
+			height: 280px;
+			padding: 1.25rem;
+		}
+
+		.testimonial-card-3d[data-position="left"] {
+			transform: translateX(-20px) translateZ(-25px) rotateY(3deg) scale(0.78);
+		}
+
+		.testimonial-card-3d[data-position="right"] {
+			transform: translateX(20px) translateZ(-25px) rotateY(-3deg) scale(0.78);
+		}
+
+		.author-avatar-top {
+			width: 65px;
+			height: 65px;
+		}
+
+		.avatar-initials {
+			font-size: 1.2rem;
+		}
+
+		.author-name-top {
+			font-size: 1.2rem;
+		}
+
+		.testimonial-text {
+			font-size: 0.95rem;
+		}
+
+		.testimonial-card-3d[data-position="center"] .testimonial-text {
+			font-size: 1.1rem;
+		}
+
+		.company-name {
+			font-size: 0.75rem;
+		}
+	}
+
+	@media (max-width: 768px) and (orientation: landscape) {
+		.carousel-3d-container {
+			height: 300px;
+		}
+
+		.cards-stack {
+			height: 240px;
+		}
+
+		.testimonial-card-3d {
+			height: 220px;
+		}
+	}
+
+	@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+		.card-background {
+			backdrop-filter: blur(25px);
+			-webkit-backdrop-filter: blur(25px);
+		}
+	}
+</style>
+
+<script>
+	function debounce(fn, wait) {
+		let timeout;
+		return (...args) => {
+			clearTimeout(timeout);
+			timeout = setTimeout(() => fn(...args), wait);
+		};
+	}
+
+	function initTestimonials3D() {
+		// Cache DOM elements
+		const elements = {
+			cardsStack: document.getElementById("cards-stack"),
+			prevBtn: document.getElementById("prev-btn"),
+			nextBtn: document.getElementById("next-btn"),
+			dotsContainer: document.getElementById("dots-container"),
+		};
+
+		if (!elements.cardsStack) return;
+
+		const cards = elements.cardsStack.querySelectorAll(".testimonial-card-3d");
+		const dots = elements.dotsContainer?.querySelectorAll(".dot");
+		if (!cards.length) return;
+
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		let currentIndex = 0;
+		let autoplayInterval;
+		let isUserInteracting = false;
+		const totalCards = cards.length;
+
+		const announceChange = debounce((index: number) => {
+			const currentCard = cards[index];
+			const name = currentCard.querySelector(".author-name-top")?.textContent;
+			const company = currentCard.querySelector(".company-name")?.textContent;
+			const announcement = document.createElement("div");
+			announcement.setAttribute("aria-live", "polite");
+			announcement.setAttribute("aria-atomic", "true");
+			announcement.className = "sr-only";
+			announcement.textContent = `Now showing testimonial from ${name} at ${company}`;
+			document.body.appendChild(announcement);
+			setTimeout(() => announcement.remove(), 1000);
+		}, 100);
+
+		function updateCardsPosition() {
+			cards.forEach((card, index) => {
+				const position =
+					(index - currentIndex + totalCards) % totalCards <= 2
+						? ["center", "right", "hidden-right"][(index - currentIndex + totalCards) % totalCards]
+						: ["left", "hidden-left"][((currentIndex - index + totalCards) % totalCards) - 1] || "hidden";
+
+				card.setAttribute("data-position", position);
+				card.setAttribute("tabindex", index === currentIndex ? "0" : "-1");
+				card.setAttribute("aria-hidden", index === currentIndex ? "false" : "true");
+			});
+
+			dots?.forEach((dot, index) => {
+				const isActive = index === currentIndex;
+				dot.classList.toggle("active", isActive);
+				dot.setAttribute("aria-selected", isActive.toString());
+				dot.setAttribute("tabindex", isActive ? "0" : "-1");
+			});
+
+			elements.prevBtn.disabled = false;
+			elements.nextBtn.disabled = false;
+
+			if (isUserInteracting) {
+				announceChange(currentIndex);
+			}
+		}
+
+		function goToSlide(index) {
+			currentIndex = (index + totalCards) % totalCards;
+			updateCardsPosition();
+		}
+
+		function nextSlide() {
+			isUserInteracting = true;
+			goToSlide(currentIndex + 1);
+			setTimeout(() => (isUserInteracting = false), 100);
+		}
+
+		function prevSlide() {
+			isUserInteracting = true;
+			goToSlide(currentIndex - 1);
+			setTimeout(() => (isUserInteracting = false), 100);
+		}
+
+		function startAutoplay() {
+			if (prefersReducedMotion || autoplayInterval) return;
+			autoplayInterval = setInterval(() => {
+				if (!isUserInteracting) goToSlide(currentIndex + 1);
+			}, 4000);
+		}
+
+		function pauseAutoplay() {
+			clearInterval(autoplayInterval);
+			autoplayInterval = null;
+		}
+
+		function handleKeyboardNavigation(e) {
+			if (!elements.cardsStack.contains(document.activeElement)) return;
+			switch (e.key) {
+				case "ArrowLeft":
+					e.preventDefault();
+					prevSlide();
+					break;
+				case "ArrowRight":
+					e.preventDefault();
+					nextSlide();
+					break;
+				case "Home":
+					e.preventDefault();
+					isUserInteracting = true;
+					goToSlide(0);
+					setTimeout(() => (isUserInteracting = false), 100);
+					break;
+				case "End":
+					e.preventDefault();
+					isUserInteracting = true;
+					goToSlide(totalCards - 1);
+					setTimeout(() => (isUserInteracting = false), 100);
+					break;
+			}
+		}
+
+		// Event listeners setup
+		const setupEventListeners = () => {
+			elements.prevBtn?.addEventListener("click", prevSlide);
+			elements.nextBtn?.addEventListener("click", nextSlide);
+
+			dots?.forEach((dot, index) => {
+				dot.addEventListener("click", () => {
+					isUserInteracting = true;
+					goToSlide(index);
+					setTimeout(() => (isUserInteracting = false), 100);
+				});
+
+				dot.addEventListener("keydown", (e) => {
+					if (e.key === "Enter" || e.key === " ") {
+						e.preventDefault();
+						isUserInteracting = true;
+						goToSlide(index);
+						setTimeout(() => (isUserInteracting = false), 100);
+					} else if (e.key === "ArrowLeft" && index > 0) {
+						e.preventDefault();
+						dots[index - 1].focus();
+					} else if (e.key === "ArrowRight" && index < dots.length - 1) {
+						e.preventDefault();
+						dots[index + 1].focus();
+					}
+				});
+			});
+
+			cards.forEach((card, index) => {
+				card.addEventListener("click", () => {
+					if (index !== currentIndex) {
+						isUserInteracting = true;
+						goToSlide(index);
+						setTimeout(() => (isUserInteracting = false), 100);
+					}
+				});
+
+				card.addEventListener("keydown", (e) => {
+					if (e.key === "Enter" || e.key === " ") {
+						e.preventDefault();
+						if (index !== currentIndex) {
+							isUserInteracting = true;
+							goToSlide(index);
+							setTimeout(() => (isUserInteracting = false), 100);
+						}
+					}
+				});
+			});
+
+			elements.cardsStack.addEventListener("mouseenter", pauseAutoplay);
+			elements.cardsStack.addEventListener("mouseleave", startAutoplay);
+			elements.cardsStack.addEventListener("focusin", pauseAutoplay);
+			elements.cardsStack.addEventListener("focusout", (e) => {
+				if (!elements.cardsStack.contains(e.relatedTarget)) startAutoplay();
+			});
+
+			// Optimized touch handling
+			let startX = 0,
+				startY = 0,
+				isDragging = false;
+			const handleTouchStart = (e) => {
+				startX = e.touches[0].clientX;
+				startY = e.touches[0].clientY;
+				isDragging = true;
+				pauseAutoplay();
+			};
+
+			const handleTouchEnd = debounce((e) => {
+				if (!isDragging) return;
+				isDragging = false;
+				const endX = e.changedTouches[0].clientX;
+				const endY = e.changedTouches[0].clientY;
+				const diffX = startX - endX;
+				const diffY = startY - endY;
+
+				if (Math.abs(diffY) > Math.abs(diffX) || Math.abs(diffX) < 50) {
+					startAutoplay();
+					return;
+				}
+
+				isUserInteracting = true;
+				if (diffX > 0) nextSlide();
+				else prevSlide();
+				setTimeout(() => (isUserInteracting = false), 100);
+				startAutoplay();
+			}, 50);
+
+			elements.cardsStack.addEventListener("touchstart", handleTouchStart, { passive: true });
+			elements.cardsStack.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+			document.addEventListener("keydown", handleKeyboardNavigation);
+			document.addEventListener("visibilitychange", () => {
+				document.hidden ? pauseAutoplay() : startAutoplay();
+			});
+		};
+
+		// IntersectionObserver for lazy initialization
+		const observer =
+			"IntersectionObserver" in window
+				? new IntersectionObserver(
+						(entries) => {
+							entries.forEach((entry) => {
+								if (entry.isIntersecting) {
+									setupEventListeners();
+									updateCardsPosition();
+									startAutoplay();
+									observer.unobserve(elements.cardsStack);
+								}
+							});
+						},
+						{ threshold: 0.1 }
+					)
+				: null;
+
+		// Cleanup function
+		const cleanup = () => {
+			pauseAutoplay();
+			document.removeEventListener("keydown", handleKeyboardNavigation);
+			elements.cardsStack.querySelectorAll("*").forEach((el) => {
+				el.replaceWith(el.cloneNode(true));
+			});
+			delete window.__testimonialsCleanup;
+		};
+
+		window.__testimonialsCleanup = cleanup;
+
+		// Initialize
+		if (observer) {
+			observer.observe(elements.cardsStack);
+		} else {
+			setupEventListeners();
+			updateCardsPosition();
+			startAutoplay();
+		}
+
+		// Performance monitoring
+		if ("performance" in window) {
+			window.requestIdleCallback?.(() => {
+				const endTime = performance.now();
+				console.log(`TestimonialsCarousel initialized in ${endTime - performance.now()}ms`);
+			});
+		}
+	}
+
+	// Initialize with lazy loading
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initTestimonials3D);
+	} else {
+		initTestimonials3D();
+	}
+
+	// Handle Astro page transitions
+	document.addEventListener("astro:page-load", () => {
+		window.__testimonialsCleanup?.();
+		initTestimonials3D();
+	});
+</script>

@@ -1,0 +1,320 @@
+---
+// src/components/consultation/AboutSection.astro
+
+// Stats data
+const stats = [
+	{ number: "500+", label: "Happy Clients", icon: "users" },
+	{ number: "1000+", label: "Projects Completed", icon: "award" },
+	{ number: "4.9/5", label: "Client Rating", icon: "star" },
+	{ number: "24/7", label: "Support", icon: "zap" },
+];
+---
+
+<section class="about-section relative overflow-hidden py-24" aria-labelledby="about-heading">
+	<div class="section">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<!-- Section Header with proper semantics -->
+			<div class="mb-20 text-center">
+				<h2 id="about-heading" class="mb-6 font-display text-5xl">About Us</h2>
+				<p class="mx-auto max-w-3xl text-lg text-slate-600">
+					We are committed to delivering the best experience for our users. Our team of digital visionaries constantly evolves to create
+					beautiful experiences that stand the test of time.
+				</p>
+			</div>
+
+			<div class="about-content">
+				<div class="about-text">
+					<div class="text-badge">
+						<span>Transforming Ideas into Digital Reality</span>
+					</div>
+
+					<h3 class="about-title">
+						<span class="title-primary">Innovating Impact,</span>
+						<span class="title-accent">One Experience</span>
+						<span class="title-primary">at a Time</span>
+					</h3>
+
+					<p class="about-description">
+						We are digital visionaries, constantly evolving to create beautiful experiences that stand the test of time. Our team of
+						experts is dedicated to delivering the best solutions for your business, from Design to Development and everything in between.
+					</p>
+				</div>
+
+				<div class="about-visual">
+					<div class="stats-grid" role="region" aria-label="Company statistics">
+						{
+							stats.map((stat, index) => (
+								<div
+									class="stat-card"
+									style={`--delay: ${index * 0.1}s`}
+									tabindex="0"
+									role="group"
+									aria-label={`${stat.number} ${stat.label}`}>
+									<div class="stat-icon" aria-hidden="true">
+										{stat.icon === "users" && (
+											<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+												<circle cx="9" cy="7" r="4" />
+												<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+												<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+											</svg>
+										)}
+										{stat.icon === "award" && (
+											<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<circle cx="12" cy="8" r="7" />
+												<polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88" />
+											</svg>
+										)}
+										{stat.icon === "star" && (
+											<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+											</svg>
+										)}
+										{stat.icon === "zap" && (
+											<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<polygon points="13,2 3,14 12,14 11,22 21,10 12,10" />
+											</svg>
+										)}
+									</div>
+									<div class="stat-content">
+										<span class="stat-number">{stat.number}</span>
+										<span class="stat-label">{stat.label}</span>
+									</div>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.about-content {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 4rem;
+		align-items: center;
+	}
+
+	.text-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.75rem 1.5rem;
+		background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+		border: 1px solid rgba(102, 126, 234, 0.2);
+		border-radius: 50px;
+		margin-bottom: 2rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #5b21b6;
+		opacity: 0;
+		animation: fadeInUp 0.8s ease-out 0.2s forwards;
+		will-change: transform, opacity;
+		transform: translateZ(0);
+	}
+
+	.about-title {
+		font-size: clamp(2rem, 4vw, 3.5rem);
+		font-weight: 700;
+		line-height: 1.1;
+		margin-bottom: 2rem;
+		opacity: 0;
+		animation: fadeInUp 0.8s ease-out 0.4s forwards;
+		will-change: transform, opacity;
+		transform: translateZ(0);
+	}
+
+	.title-primary {
+		color: #1f2937;
+		display: block;
+	}
+
+	.title-accent {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		display: block;
+	}
+
+	.about-description {
+		font-size: 1.1rem;
+		line-height: 1.7;
+		color: #4b5563;
+		opacity: 0;
+		animation: fadeInUp 0.8s ease-out 0.6s forwards;
+		will-change: transform, opacity;
+		transform: translateZ(0);
+	}
+
+	.stats-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+	}
+
+	.stat-card {
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border-radius: 20px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+		padding: 2rem;
+		text-align: center;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		opacity: 0;
+		animation: fadeInUp 0.8s ease-out forwards;
+		animation-delay: var(--delay);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.stat-card:hover {
+		transform: translateY(-8px) translateZ(0);
+		box-shadow: 0 20px 40px rgba(31, 38, 135, 0.2);
+	}
+
+	.stat-card:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.stat-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 60px;
+		height: 60px;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		border-radius: 16px;
+		color: white;
+		margin: 0 auto 1rem auto;
+	}
+
+	.stat-content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.stat-number {
+		font-size: 2rem;
+		font-weight: 700;
+		color: #1f2937;
+	}
+
+	.stat-label {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #6b7280;
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px) translateZ(0);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	/* Reduced motion support */
+	@media (prefers-reduced-motion: reduce) {
+		.text-badge,
+		.about-title,
+		.about-description,
+		.stat-card {
+			animation: none;
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+
+		.stat-card:hover {
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	@media (max-width: 768px) {
+		.about-content {
+			grid-template-columns: 1fr;
+			gap: 3rem;
+		}
+
+		.stats-grid {
+			grid-template-columns: 1fr 1fr;
+			gap: 1rem;
+		}
+
+		.stat-card {
+			padding: 1.5rem;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.stats-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	function initAboutSection() {
+		// Respect reduced motion preferences
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		if (!prefersReducedMotion) {
+			// Use IntersectionObserver for better performance than scroll events
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								entry.target.classList.add("animate-in");
+								observer.unobserve(entry.target);
+							}
+						});
+					},
+					{
+						threshold: 0.1,
+						rootMargin: "0px 0px -50px 0px",
+					}
+				);
+
+				const animatedElements = document.querySelectorAll(".text-badge, .about-title, .about-description, .stat-card");
+				animatedElements.forEach((el) => observer.observe(el));
+			}
+		}
+
+		// Enhanced keyboard navigation for stat cards
+		const statCards = document.querySelectorAll(".stat-card");
+		statCards.forEach((card, index) => {
+			const elem = card as HTMLElement;
+			elem.addEventListener("keydown", (e: KeyboardEvent) => {
+				if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+					e.preventDefault();
+					const nextCard = statCards[index + 1] || statCards[0];
+					(nextCard as HTMLElement).focus();
+				} else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+					e.preventDefault();
+					const prevCard = statCards[index - 1] || statCards[statCards.length - 1];
+					(prevCard as HTMLElement).focus();
+				}
+			});
+		});
+	}
+
+	// Initialize when DOM is ready
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initAboutSection);
+	} else {
+		initAboutSection();
+	}
+
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", initAboutSection);
+</script>

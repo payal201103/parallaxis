@@ -1,0 +1,50 @@
+---
+// src/pages/consultation.astro
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { AstroSeoProps } from "@astrolib/seo";
+import ConsultationHero from "@components/consultation/ConsultationHero.astro";
+import AboutSection from "@components/consultation/AboutSection.astro";
+import ServicesSlider from "@components/consultation/ServicesSlider.astro";
+import PartnersSlider from "@components/consultation/PartnersSlider.astro";
+import TestimonialsCarousel from "@components/consultation/TestimonialsCarousel.astro";
+import PortfolioShowcase from "@components/consultation/PortfolioShowcase.astro";
+import ConsultationFAQ from "@components/consultation/ConsultationFAQ.astro";
+
+const seo: AstroSeoProps = {
+	title: "Get Free Consultation - Transform Your Ideas into Digital Reality | Parallaxis",
+	description:
+		"Book your free consultation with Parallaxis Innovations. Get expert advice on web development, mobile apps, and digital solutions. We deconstruct, design, and deliver exceptional results.",
+	canonical: "https://parallaxis.in/consultation/",
+	openGraph: {
+		url: "https://parallaxis.in/consultation/",
+		title: "Get Free Consultation - Transform Your Ideas into Digital Reality | Parallaxis",
+		description:
+			"Book your free consultation with Parallaxis Innovations. Get expert advice on web development, mobile apps, and digital solutions.",
+		images: [
+			{
+				url: "https://parallaxis.in/images/consultation-og.jpg",
+				width: 1200,
+				height: 630,
+				alt: "Parallaxis Consultation Services",
+				type: "image/jpeg",
+			},
+		],
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		handle: "@KashyapJasper",
+		site: "@KashyapJasper",
+		cardType: "summary_large_image",
+	},
+};
+---
+
+<BaseLayout seo={seo}>
+	<ConsultationHero />
+	<AboutSection />
+	<ServicesSlider />
+	<PartnersSlider />
+	<TestimonialsCarousel />
+	<PortfolioShowcase />
+	<ConsultationFAQ />
+</BaseLayout>

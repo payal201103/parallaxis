@@ -1,0 +1,1260 @@
+---
+// src/components/consultation/ConsultationHero.astro
+import { Image } from "astro:assets";
+import Title from "@components/global/Title.astro";
+// Lazy load the hero image with proper loading strategy
+import heroImage from "@assets/images/consultation/hero-image.png";
+---
+
+<section class="consultation-hero-page relative min-h-screen overflow-hidden bg-gray-50" aria-labelledby="consultation-hero-title">
+	<!-- Optimized background with reduced DOM nodes -->
+	<div class="absolute inset-0 bg-gradient-to-br from-gray-50/50 via-white to-purple-50/50" aria-hidden="true">
+		<div
+			class="floating-bg absolute left-20 top-20 h-96 w-96 rounded-full bg-gradient-to-br from-blue-400/10 to-purple-400/10 blur-3xl will-change-transform">
+		</div>
+		<div
+			class="floating-bg absolute bottom-20 right-20 h-80 w-80 rounded-full bg-gradient-to-br from-green-400/10 to-blue-400/10 blur-3xl will-change-transform"
+			style="animation-delay: 4s;">
+		</div>
+	</div>
+
+	<div class="section relative z-10">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<!-- Header with proper semantic structure -->
+			<div class="mb-20 pt-20">
+				<Title
+					id="consultation-hero-title"
+					title="Free Consultation"
+					animated={true}
+					subtitle="We Deconstruct. We Design. We Deliver."
+					description="Share your ideas with us, and let Parallaxis turn them into reality. Get expert consultation on web development, mobile apps, and digital solutions that will transform your business."
+				/>
+			</div>
+
+			<!-- Main consultation flow container -->
+			<div class="consultation-flow-container">
+				<div class="consultation-item" style="--delay: 0s">
+					<div class="consultation-card">
+						<!-- Form Section with proper form semantics -->
+						<div class="consultation-form-wrapper">
+							<div class="form-header">
+								<h2 class="form-title" id="form-title">Start Your Digital Journey</h2>
+								<p class="form-subtitle" id="form-subtitle">Fill out the form below, and our team will reach out within 24 hours</p>
+							</div>
+
+							<form
+								id="consultation-form"
+								class="consultation-form"
+								aria-labelledby="form-title"
+								aria-describedby="form-subtitle"
+								novalidate>
+								<div class="form-grid">
+									<div class="form-group">
+										<label for="fullName" class="form-label">
+											Full Name
+											<span class="required-indicator" aria-label="required">*</span>
+										</label>
+										<input
+											type="text"
+											id="fullName"
+											name="fullName"
+											required
+											class="form-input"
+											aria-describedby="fullName-error"
+											autocomplete="name"
+											minlength="2"
+											maxlength="100"
+										/>
+										<span id="fullName-error" class="error-message" aria-live="polite"></span>
+									</div>
+
+									<div class="form-group">
+										<label for="email" class="form-label">
+											Email
+											<span class="required-indicator" aria-label="required">*</span>
+										</label>
+										<input
+											type="email"
+											id="email"
+											name="email"
+											required
+											class="form-input"
+											aria-describedby="email-error"
+											autocomplete="email"
+											maxlength="254"
+										/>
+										<span id="email-error" class="error-message" aria-live="polite"></span>
+									</div>
+
+									<div class="form-group">
+										<label for="company" class="form-label">Company Name</label>
+										<input
+											type="text"
+											id="company"
+											name="company"
+											class="form-input"
+											autocomplete="organization"
+											maxlength="100"
+										/>
+									</div>
+
+									<div class="form-group">
+										<label for="service" class="form-label">
+											Service
+											<span class="required-indicator" aria-label="required">*</span>
+										</label>
+										<select id="service" name="service" required class="form-select" aria-describedby="service-error">
+											<option value="" disabled selected>Select a service</option>
+											<option value="web-development">Web App Development</option>
+											<option value="mobile-development">Mobile App Development</option>
+											<option value="custom-software">Custom Software Development</option>
+											<option value="api-integration">API Integration</option>
+											<option value="ai-ml">AI/ML Development</option>
+											<option value="other">Other</option>
+										</select>
+										<span id="service-error" class="error-message" aria-live="polite"></span>
+									</div>
+
+									<div class="form-group form-group-full">
+										<label for="message" class="form-label">
+											Tell us about your project
+											<span class="required-indicator" aria-label="required">*</span>
+										</label>
+										<textarea
+											id="message"
+											name="message"
+											rows="4"
+											required
+											class="form-textarea"
+											placeholder="Describe your project requirements, goals, and any specific features you have in mind..."
+											aria-describedby="message-error message-help"
+											minlength="10"
+											maxlength="1000">
+										</textarea>
+										<span id="message-help" class="form-help">Minimum 10 characters required</span>
+										<span id="message-error" class="error-message" aria-live="polite"></span>
+									</div>
+								</div>
+
+								<div class="form-submit">
+									<button type="submit" class="consultation-action-btn" aria-describedby="submit-status">
+										<span id="submit-text">Get Your Free Consultation</span>
+										<span id="loading-spinner" class="loading-spinner hidden" aria-hidden="true">
+											<svg class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+												<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+												<path
+													class="opacity-75"
+													fill="currentColor"
+													d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+												</path>
+											</svg>
+										</span>
+									</button>
+								</div>
+
+								<!-- Enhanced status message with better accessibility -->
+								<div id="form-status" class="form-status hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+							</form>
+						</div>
+
+						<!-- Visual Content Section with proper alt text and lazy loading -->
+						<div class="consultation-visual-wrapper">
+							<div class="hero-image-container">
+								<div
+									class="hero-image-placeholder"
+									role="img"
+									aria-label="Illustration of a development team working on digital projects">
+									<div class="team-illustration">
+										<div class="illustration-bg">
+											<div class="person person-1" aria-hidden="true"></div>
+											<div class="person person-2" aria-hidden="true"></div>
+											<div class="person person-3" aria-hidden="true"></div>
+											<div class="floating-icons" aria-hidden="true">
+												<div class="icon icon-1" role="img" aria-label="Computer">💻</div>
+												<div class="icon icon-2" role="img" aria-label="Mobile phone">📱</div>
+												<div class="icon icon-3" role="img" aria-label="Website">🌐</div>
+												<div class="icon icon-4" role="img" aria-label="Lightning bolt">⚡</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Contact Information with proper semantic structure -->
+							<address class="contact-info-section">
+								<h3 class="contact-title">Ready to Start Your Journey?</h3>
+								<p class="contact-description">Our team of experts is here to help transform your ideas into reality.</p>
+
+								<div class="contact-methods">
+									<div class="contact-item">
+										<div class="contact-icon" aria-hidden="true">
+											<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+												<polyline points="22,6 12,13 2,6"></polyline>
+											</svg>
+										</div>
+										<a href="mailto:info@parallaxis.in" class="contact-link">info@parallaxis.in</a>
+									</div>
+									<div class="contact-item">
+										<div class="contact-icon" aria-hidden="true">
+											<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+												<circle cx="12" cy="12" r="10"></circle>
+												<path d="M2 12h20"></path>
+												<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+												</path>
+											</svg>
+										</div>
+										<a href="https://www.parallaxis.in" class="contact-link" rel="noopener">www.parallaxis.in</a>
+									</div>
+								</div>
+							</address>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* Performance optimizations */
+	.floating-bg {
+		animation: gentleFloat 12s ease-in-out infinite;
+		will-change: transform; /* Optimize for animations */
+		transform: translateZ(0); /* Create compositing layer */
+	}
+
+	@keyframes gentleFloat {
+		0%,
+		100% {
+			transform: translateY(0px) rotate(0deg) translateZ(0);
+		}
+		50% {
+			transform: translateY(-20px) rotate(180deg) translateZ(0);
+		}
+	}
+
+	/* Reduced motion support for accessibility */
+	@media (prefers-reduced-motion: reduce) {
+		.floating-bg {
+			animation: none;
+		}
+
+		.consultation-item {
+			animation: none;
+			opacity: 1;
+			transform: none;
+		}
+
+		.person,
+		.icon {
+			animation: none;
+		}
+	}
+
+	/* High contrast mode support */
+	@media (prefers-contrast: high) {
+		.consultation-card {
+			border: 2px solid #000;
+		}
+
+		.form-input,
+		.form-select,
+		.form-textarea {
+			border: 2px solid #000;
+		}
+
+		.form-input:focus,
+		.form-select:focus,
+		.form-textarea:focus {
+			outline: 3px solid #000;
+			outline-offset: 2px;
+		}
+	}
+
+	/* Modern flowing layout with performance optimizations */
+	.consultation-flow-container {
+		display: flex;
+		flex-direction: column;
+		gap: clamp(4rem, 8vw, 8rem);
+		padding: 0 1rem;
+	}
+
+	.consultation-item {
+		opacity: 0;
+		transform: translateY(60px) translateZ(0);
+		animation: consultationItemFadeIn 0.8s ease-out forwards;
+		animation-delay: var(--delay);
+		align-self: center;
+		will-change: transform, opacity;
+	}
+
+	@keyframes consultationItemFadeIn {
+		to {
+			opacity: 1;
+			transform: translateY(0) translateZ(0);
+		}
+	}
+
+	/* Optimized card styling */
+	.consultation-card {
+		position: relative;
+		width: 100%;
+		max-width: 1200px;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px); /* Safari support */
+		border-radius: 24px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow:
+			0 8px 32px rgba(31, 38, 135, 0.15),
+			inset 0 1px 0 rgba(255, 255, 255, 0.5);
+		overflow: hidden;
+		transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.consultation-card:hover {
+		transform: translateY(-8px) translateZ(0);
+		box-shadow:
+			0 20px 40px rgba(31, 38, 135, 0.2),
+			0 8px 16px rgba(31, 38, 135, 0.1);
+	}
+
+	/* Enhanced form accessibility */
+	.consultation-form-wrapper {
+		padding: 3rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.form-header {
+		margin-bottom: 2rem;
+	}
+
+	.form-title {
+		font-size: clamp(1.8rem, 3vw, 2.5rem);
+		font-weight: 700;
+		color: #1f2937;
+		margin-bottom: 0.5rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		line-height: 1.2;
+	}
+
+	.form-subtitle {
+		color: #6b7280;
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+
+	.consultation-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.form-group-full {
+		grid-column: 1 / -1;
+	}
+
+	.form-label {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #374151;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.required-indicator {
+		color: #dc2626;
+		font-weight: 700;
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		padding: 0.875rem 1rem;
+		border: 1px solid #d1d5db;
+		border-radius: 12px;
+		font-size: 1rem;
+		transition: all 0.3s ease;
+		background: rgba(255, 255, 255, 0.8);
+		font-family: inherit;
+		line-height: 1.5;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: #667eea;
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+		background: rgba(255, 255, 255, 0.95);
+	}
+
+	/* Enhanced error states for accessibility */
+	.form-input:invalid:not(:focus):not(:placeholder-shown),
+	.form-select:invalid:not(:focus),
+	.form-textarea:invalid:not(:focus):not(:placeholder-shown) {
+		border-color: #dc2626;
+		box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+	}
+
+	.error-message {
+		color: #dc2626;
+		font-size: 0.875rem;
+		font-weight: 500;
+		min-height: 1.25rem;
+		display: block;
+	}
+
+	.form-help {
+		color: #6b7280;
+		font-size: 0.875rem;
+		margin-top: 0.25rem;
+	}
+
+	.form-select {
+		appearance: none;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+		background-position: right 0.5rem center;
+		background-repeat: no-repeat;
+		background-size: 1.5em 1.5em;
+		padding-right: 2.5rem;
+		cursor: pointer;
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+		max-height: 200px;
+	}
+
+	/* Optimized action button */
+	.consultation-action-btn {
+		width: 100%;
+		padding: 1rem 2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		border: none;
+		border-radius: 16px;
+		font-weight: 600;
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 56px; /* Ensure minimum touch target size */
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.consultation-action-btn:hover:not(:disabled) {
+		transform: translateY(-4px) scale(1.02) translateZ(0);
+		box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+	}
+
+	.consultation-action-btn:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.consultation-action-btn:disabled {
+		opacity: 0.7;
+		cursor: not-allowed;
+		transform: none;
+	}
+
+	.loading-spinner {
+		width: 20px;
+		height: 20px;
+	}
+
+	.form-status {
+		margin-top: 1rem;
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+		font-weight: 500;
+		border: 1px solid transparent;
+	}
+
+	.form-status.success {
+		background: #dcfce7;
+		color: #166534;
+		border-color: #bbf7d0;
+	}
+
+	.form-status.error {
+		background: #fef2f2;
+		color: #dc2626;
+		border-color: #fecaca;
+	}
+
+	/* Visual section with performance optimizations */
+	.consultation-visual-wrapper {
+		padding: 3rem;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		position: relative;
+	}
+
+	.hero-image-container {
+		position: relative;
+		aspect-ratio: 16/10;
+		border-radius: 16px;
+		overflow: hidden;
+		background: rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+
+	.hero-image-placeholder {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Optimized CSS Team Illustration */
+	.team-illustration {
+		width: 100%;
+		height: 100%;
+		position: relative;
+	}
+
+	.illustration-bg {
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+		border-radius: 12px;
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	.person {
+		position: absolute;
+		width: 60px;
+		height: 60px;
+		background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+		border-radius: 50%;
+		border: 3px solid rgba(255, 255, 255, 0.3);
+		animation: personFloat 3s ease-in-out infinite;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.person-1 {
+		top: 30%;
+		left: 20%;
+		animation-delay: 0s;
+	}
+
+	.person-2 {
+		top: 50%;
+		left: 50%;
+		transform: translateX(-50%) translateY(-50%) translateZ(0);
+		animation-delay: 1s;
+	}
+
+	.person-3 {
+		top: 30%;
+		right: 20%;
+		animation-delay: 2s;
+	}
+
+	.floating-icons {
+		position: absolute;
+		inset: 0;
+	}
+
+	.icon {
+		position: absolute;
+		width: 40px;
+		height: 40px;
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 20px;
+		animation: iconFloat 4s ease-in-out infinite;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.icon-1 {
+		top: 15%;
+		left: 15%;
+		animation-delay: 0.5s;
+	}
+
+	.icon-2 {
+		top: 15%;
+		right: 15%;
+		animation-delay: 1.5s;
+	}
+
+	.icon-3 {
+		bottom: 15%;
+		left: 15%;
+		animation-delay: 2.5s;
+	}
+
+	.icon-4 {
+		bottom: 15%;
+		right: 15%;
+		animation-delay: 3.5s;
+	}
+
+	@keyframes personFloat {
+		0%,
+		100% {
+			transform: translateY(0px) translateZ(0);
+		}
+		50% {
+			transform: translateY(-10px) translateZ(0);
+		}
+	}
+
+	@keyframes iconFloat {
+		0%,
+		100% {
+			transform: translateY(0px) rotate(0deg) translateZ(0);
+		}
+		50% {
+			transform: translateY(-15px) rotate(5deg) translateZ(0);
+		}
+	}
+
+	/* Contact info with proper semantic styling */
+	.contact-info-section {
+		background: rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border-radius: 16px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		padding: 2rem;
+		color: white;
+		font-style: normal; /* Override address default styling */
+	}
+
+	.contact-title {
+		font-size: 1.5rem;
+		font-weight: 700;
+		margin-bottom: 1rem;
+	}
+
+	.contact-description {
+		line-height: 1.6;
+		margin-bottom: 1.5rem;
+		opacity: 0.9;
+	}
+
+	.contact-methods {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.contact-item {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.contact-link {
+		color: inherit;
+		text-decoration: none;
+		font-weight: 500;
+		transition: opacity 0.3s ease;
+	}
+
+	.contact-link:hover,
+	.contact-link:focus {
+		opacity: 0.8;
+		text-decoration: underline;
+	}
+
+	.contact-link:focus {
+		outline: 2px solid rgba(255, 255, 255, 0.5);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	.contact-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 10px;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		flex-shrink: 0;
+	}
+
+	/* Enhanced responsive design */
+	@media (max-width: 768px) {
+		.consultation-card {
+			grid-template-columns: 1fr;
+			max-width: 100%;
+		}
+
+		.consultation-form-wrapper,
+		.consultation-visual-wrapper {
+			padding: 2rem;
+		}
+
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.form-title {
+			font-size: 2rem;
+		}
+
+		.contact-methods {
+			flex-direction: column;
+		}
+
+		/* Improved touch targets on mobile */
+		.consultation-action-btn {
+			min-height: 48px;
+			font-size: 1rem;
+		}
+
+		.form-input,
+		.form-select,
+		.form-textarea {
+			min-height: 44px;
+			font-size: 16px; /* Prevent zoom on iOS */
+		}
+	}
+
+	@media (max-width: 480px) {
+		.consultation-form-wrapper,
+		.consultation-visual-wrapper {
+			padding: 1.5rem;
+		}
+
+		.form-title {
+			font-size: 1.75rem;
+		}
+	}
+
+	/* Print styles */
+	@media print {
+		.floating-bg,
+		.person,
+		.icon {
+			animation: none !important;
+		}
+
+		.consultation-card {
+			box-shadow: none;
+			border: 1px solid #000;
+		}
+	}
+
+	/* Hidden utility for screen readers */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+</style>
+
+<script>
+	// Optimized JavaScript with performance improvements
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Debounced resize handler for performance
+	function debounce(func: Function, wait: number) {
+		let timeout: number;
+		return function executedFunction(...args: any[]) {
+			const later = () => {
+				clearTimeout(timeout);
+				func(...args);
+			};
+			clearTimeout(timeout);
+			timeout = setTimeout(later, wait);
+		};
+	}
+
+	function initConsultationHero() {
+		// Respect reduced motion preferences
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		if (!prefersReducedMotion) {
+			// Optimized floating background animation
+			gsap.set(".floating-bg", { force3D: true });
+			gsap.to(".floating-bg", {
+				y: -30,
+				x: 20,
+				rotation: 360,
+				duration: 12,
+				ease: "none",
+				repeat: -1,
+				force3D: true,
+			});
+
+			// Enhanced scroll-triggered animations with intersection observer fallback
+			const consultationItems = document.querySelectorAll(".consultation-item");
+
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								gsap.fromTo(
+									entry.target,
+									{
+										opacity: 0,
+										y: 100,
+									},
+									{
+										opacity: 1,
+										y: 0,
+										duration: 1,
+										ease: "power3.out",
+										force3D: true,
+									}
+								);
+								observer.unobserve(entry.target);
+							}
+						});
+					},
+					{
+						threshold: 0.1,
+						rootMargin: "0px 0px -50px 0px",
+					}
+				);
+
+				consultationItems.forEach((item) => observer.observe(item));
+			} else {
+				// Fallback for browsers without IntersectionObserver
+				gsap.fromTo(
+					".consultation-item",
+					{
+						opacity: 0,
+						y: 100,
+					},
+					{
+						opacity: 1,
+						y: 0,
+						duration: 1,
+						ease: "power3.out",
+						scrollTrigger: {
+							trigger: ".consultation-item",
+							start: "top 85%",
+							end: "top 50%",
+							toggleActions: "play none none reverse",
+						},
+					}
+				);
+			}
+		}
+
+		// Enhanced form submission with better error handling and validation
+		const form = document.getElementById("consultation-form") as HTMLFormElement;
+		const submitBtn = form?.querySelector('button[type="submit"]') as HTMLButtonElement;
+		const submitText = document.getElementById("submit-text");
+		const loadingSpinner = document.getElementById("loading-spinner");
+		const statusDiv = document.getElementById("form-status");
+
+		// Form validation functions
+		const validators = {
+			fullName: (value: string) => {
+				if (!value.trim()) return "Full name is required";
+				if (value.trim().length < 2) return "Full name must be at least 2 characters";
+				if (value.trim().length > 100) return "Full name must be less than 100 characters";
+				return "";
+			},
+			email: (value: string) => {
+				if (!value.trim()) return "Email is required";
+				const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+				if (!emailRegex.test(value)) return "Please enter a valid email address";
+				return "";
+			},
+			service: (value: string) => {
+				if (!value) return "Please select a service";
+				return "";
+			},
+			message: (value: string) => {
+				if (!value.trim()) return "Project description is required";
+				if (value.trim().length < 10) return "Please provide at least 10 characters";
+				if (value.trim().length > 1000) return "Project description must be less than 1000 characters";
+				return "";
+			},
+		};
+
+		// Real-time validation
+		function validateField(fieldName: string, value: string) {
+			const errorElement = document.getElementById(`${fieldName}-error`);
+			const inputElement = document.getElementById(fieldName) as HTMLInputElement;
+
+			if (validators[fieldName as keyof typeof validators]) {
+				const error = validators[fieldName as keyof typeof validators](value);
+
+				if (errorElement) {
+					errorElement.textContent = error;
+				}
+
+				if (inputElement) {
+					inputElement.setAttribute("aria-invalid", error ? "true" : "false");
+				}
+
+				return !error;
+			}
+			return true;
+		}
+
+		// Add real-time validation listeners
+		if (form) {
+			const fields = ["fullName", "email", "service", "message"];
+			fields.forEach((fieldName) => {
+				const field = document.getElementById(fieldName) as HTMLInputElement;
+				if (field) {
+					const debouncedValidate = debounce(() => {
+						validateField(fieldName, field.value);
+					}, 300);
+
+					field.addEventListener("blur", () => validateField(fieldName, field.value));
+					field.addEventListener("input", debouncedValidate);
+				}
+			});
+		}
+
+		if (form && submitBtn) {
+			form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+
+				const formData = new FormData(form);
+				const data = {
+					fullName: formData.get("fullName") as string,
+					email: formData.get("email") as string,
+					service: formData.get("service") as string,
+					companyName: formData.get("company") as string,
+					message: formData.get("message") as string,
+					formType: "Lead Capture",
+				};
+
+				// Comprehensive validation
+				let isValid = true;
+				const validationFields = ["fullName", "email", "service", "message"];
+
+				validationFields.forEach((fieldName) => {
+					const fieldValue = data[fieldName as keyof typeof data] || "";
+					if (!validateField(fieldName, fieldValue)) {
+						isValid = false;
+					}
+				});
+
+				if (!isValid) {
+					showStatus("Please correct the errors above.", "error");
+					// Focus on first error field
+					const firstError = form.querySelector('[aria-invalid="true"]') as HTMLElement;
+					if (firstError) {
+						firstError.focus();
+					}
+					return;
+				}
+
+				// Loading state
+				setLoadingState(true);
+				hideStatus();
+
+				try {
+					const n8nUrl = import.meta.env.PUBLIC_N8N_URL;
+					if (!n8nUrl) {
+						throw new Error("Form configuration error");
+					}
+
+					const controller = new AbortController();
+					const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+					const response = await fetch(n8nUrl, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify(data),
+						signal: controller.signal,
+					});
+
+					clearTimeout(timeoutId);
+
+					if (!response.ok) {
+						throw new Error(`Server error: ${response.status}`);
+					}
+
+					showStatus("Message sent successfully! We'll get back to you within 24 hours.", "success");
+					form.reset();
+
+					// Clear validation states
+					validationFields.forEach((fieldName) => {
+						const errorElement = document.getElementById(`${fieldName}-error`);
+						const inputElement = document.getElementById(fieldName) as HTMLInputElement;
+						if (errorElement) errorElement.textContent = "";
+						if (inputElement) inputElement.setAttribute("aria-invalid", "false");
+					});
+
+					// Success animation with reduced motion check
+					if (!prefersReducedMotion) {
+						gsap.to(submitBtn, {
+							scale: 1.05,
+							duration: 0.2,
+							yoyo: true,
+							repeat: 1,
+							force3D: true,
+						});
+					}
+
+					// Analytics tracking (if available)
+					if (typeof gtag !== "undefined") {
+						gtag("event", "form_submit", {
+							event_category: "engagement",
+							event_label: "consultation_form",
+						});
+					}
+				} catch (error) {
+					console.error("Form submission error:", error);
+					if (error.name === "AbortError") {
+						showStatus("Request timed out. Please try again.", "error");
+					} else {
+						showStatus("Failed to send message. Please try again or contact us directly.", "error");
+					}
+				} finally {
+					setLoadingState(false);
+				}
+			});
+		}
+
+		function setLoadingState(loading: boolean) {
+			if (submitBtn && submitText && loadingSpinner) {
+				submitBtn.disabled = loading;
+				submitBtn.setAttribute("aria-busy", loading.toString());
+
+				if (loading) {
+					submitText.classList.add("hidden");
+					loadingSpinner.classList.remove("hidden");
+					loadingSpinner.setAttribute("aria-hidden", "false");
+				} else {
+					submitText.classList.remove("hidden");
+					loadingSpinner.classList.add("hidden");
+					loadingSpinner.setAttribute("aria-hidden", "true");
+				}
+			}
+		}
+
+		function showStatus(message: string, type: "success" | "error") {
+			if (statusDiv) {
+				statusDiv.textContent = message;
+				statusDiv.className = `form-status ${type}`;
+				statusDiv.classList.remove("hidden");
+
+				// Announce to screen readers
+				statusDiv.setAttribute("aria-live", "polite");
+				statusDiv.setAttribute("role", "status");
+
+				// Animate status appearance with reduced motion support
+				if (!prefersReducedMotion) {
+					gsap.fromTo(
+						statusDiv,
+						{
+							opacity: 0,
+							y: -10,
+						},
+						{
+							opacity: 1,
+							y: 0,
+							duration: 0.3,
+							ease: "back.out(1.7)",
+							force3D: true,
+						}
+					);
+				}
+
+				// Auto-hide success messages after 5 seconds
+				if (type === "success") {
+					setTimeout(() => {
+						hideStatus();
+					}, 5000);
+				}
+			}
+		}
+
+		function hideStatus() {
+			if (statusDiv) {
+				statusDiv.classList.add("hidden");
+			}
+		}
+
+		// Enhanced form field animations with performance optimization
+		if (!prefersReducedMotion) {
+			const formInputs = document.querySelectorAll(".form-input, .form-select, .form-textarea");
+			formInputs.forEach((input) => {
+				const element = input as HTMLElement;
+
+				element.addEventListener("focus", () => {
+					gsap.to(element, {
+						scale: 1.02,
+						duration: 0.2,
+						ease: "power2.out",
+						force3D: true,
+					});
+				});
+
+				element.addEventListener("blur", () => {
+					gsap.to(element, {
+						scale: 1,
+						duration: 0.2,
+						ease: "power2.out",
+						force3D: true,
+					});
+				});
+			});
+
+			// Optimized magnetic effect for submit button (desktop only)
+			if (window.innerWidth > 768 && submitBtn) {
+				let isHovering = false;
+
+				const magneticMove = (e: MouseEvent) => {
+					if (!isHovering) return;
+
+					const rect = submitBtn.getBoundingClientRect();
+					const x = e.clientX - rect.left - rect.width / 2;
+					const y = e.clientY - rect.top - rect.height / 2;
+
+					gsap.to(submitBtn, {
+						x: x * 0.15,
+						y: y * 0.15,
+						duration: 0.3,
+						ease: "power2.out",
+						force3D: true,
+					});
+				};
+
+				const magneticEnter = () => {
+					isHovering = true;
+				};
+
+				const magneticLeave = () => {
+					isHovering = false;
+					gsap.to(submitBtn, {
+						x: 0,
+						y: 0,
+						duration: 0.5,
+						ease: "elastic.out(1, 0.3)",
+						force3D: true,
+					});
+				};
+
+				// Use passive listeners for better performance
+				submitBtn.addEventListener("mouseenter", magneticEnter);
+				submitBtn.addEventListener("mousemove", magneticMove, { passive: true });
+				submitBtn.addEventListener("mouseleave", magneticLeave);
+			}
+		}
+
+		// Keyboard navigation enhancements
+		form?.addEventListener("keydown", (e) => {
+			// Improve form navigation with Tab key
+			if (e.key === "Tab") {
+				const focusableElements = form.querySelectorAll(
+					"input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])"
+				);
+				const firstElement = focusableElements[0] as HTMLElement;
+				const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+				if (e.shiftKey && document.activeElement === firstElement) {
+					e.preventDefault();
+					lastElement.focus();
+				} else if (!e.shiftKey && document.activeElement === lastElement) {
+					e.preventDefault();
+					firstElement.focus();
+				}
+			}
+		});
+
+		// Handle window resize for responsive optimizations
+		const handleResize = debounce(() => {
+			// Re-initialize mobile-specific optimizations
+			const isMobile = window.innerWidth <= 768;
+			if (isMobile) {
+				// Disable magnetic effect on mobile
+				if (submitBtn) {
+					submitBtn.style.transform = "";
+				}
+			}
+		}, 250);
+
+		window.addEventListener("resize", handleResize, { passive: true });
+
+		// Performance monitoring (optional)
+		if ("performance" in window && "getEntriesByType" in performance) {
+			// Monitor largest contentful paint
+			new PerformanceObserver((list) => {
+				const entries = list.getEntries();
+				const lastEntry = entries[entries.length - 1];
+				// Could send to analytics service
+				console.log("LCP:", lastEntry.startTime);
+			}).observe({ entryTypes: ["largest-contentful-paint"] });
+		}
+	}
+
+	// Initialize when DOM is ready
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initConsultationHero);
+	} else {
+		initConsultationHero();
+	}
+
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", initConsultationHero);
+</script>

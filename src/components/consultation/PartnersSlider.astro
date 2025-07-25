@@ -1,0 +1,347 @@
+---
+import { Image } from "astro:assets";
+import logo1 from "@assets/images/logo/image-1.png";
+import logo2 from "@assets/images/logo/image-2.svg";
+import logo3 from "@assets/images/logo/image-3.png";
+import logo4 from "@assets/images/logo/image-4.png";
+import logo5 from "@assets/images/logo/image-5.png";
+import logo6 from "@assets/images/logo/image-6.png";
+
+const logos = [
+	{ src: logo1, alt: "Partner 1 logo" },
+	{ src: logo2, alt: "Partner 2 logo" },
+	{ src: logo3, alt: "Partner 3 logo" },
+	{ src: logo4, alt: "Partner 4 logo" },
+	{ src: logo5, alt: "Partner 5 logo" },
+	{ src: logo6, alt: "Partner 6 logo" },
+];
+---
+
+<section class="partners" aria-labelledby="partners-heading">
+	<div class="container">
+		<!-- Heading -->
+		<header class="heading">
+			<h2></h2>
+			<p></p>
+		</header>
+		<div class="mb-20 text-center">
+			<h2 id="partners-heading" class="mb-6 font-display text-5xl">Our Partners</h2>
+			<p class="mx-auto max-w-3xl text-lg text-slate-600">Comprehensive digital solutions tailored to transform your ideas into reality</p>
+		</div>
+
+		<!-- Logo grid / swipe row -->
+		<div class="logo-showcase" role="region" aria-label="Partner company logos">
+			{
+				logos.map((l, index) => (
+					<div class="logo-card" tabindex="0" role="img" aria-label={l.alt}>
+						<Image src={l.src} alt={l.alt} width={120} height={60} loading={index < 3 ? "eager" : "lazy"} decoding="async" />
+					</div>
+				))
+			}
+		</div>
+
+		<!-- Trust stats -->
+		<ul class="stats" role="list" aria-label="Partnership statistics">
+			<li role="listitem" tabindex="0" aria-label="5 plus partners">
+				<b aria-hidden="true">5+</b>
+				<span>Partners</span>
+			</li>
+			<li role="listitem" tabindex="0" aria-label="2 plus years of collaboration">
+				<b aria-hidden="true">2+</b>
+				<span>Years of Collaboration</span>
+			</li>
+			<li role="listitem" tabindex="0" aria-label="10 plus successful projects">
+				<b aria-hidden="true">10+</b>
+				<span>Successful Projects</span>
+			</li>
+		</ul>
+	</div>
+</section>
+
+<style>
+	/* ----------  DESIGN TOKENS  ---------- */
+	:root {
+		--purple: #667eea;
+		--purple-dark: #764ba2;
+		--slate-600: #475569;
+	}
+
+	/* ----------  GLOBAL  ---------- */
+	.partners {
+		padding: 4rem 1rem;
+	}
+	.container {
+		max-width: 1280px;
+		margin: 0 auto;
+	}
+
+	/* ----------  LOGO GRID  ---------- */
+	.logo-showcase {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.5rem;
+		margin-bottom: 3rem;
+	}
+
+	/* glass cards */
+	.logo-card {
+		flex: 1 1 130px;
+		max-width: 180px;
+		aspect-ratio: 3 / 2;
+		display: grid;
+		place-items: center;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.32));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(255, 255, 255, 0.4);
+		border-radius: 20px;
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+		transition:
+			transform 0.3s ease,
+			box-shadow 0.3s ease,
+			filter 0.3s ease;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.logo-card:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.logo-card img {
+		width: 70%;
+		height: auto;
+		object-fit: contain;
+		filter: grayscale(100%) opacity(0.7);
+		transition: filter 0.3s ease;
+	}
+	.logo-card:hover,
+	.logo-card:focus-within {
+		transform: translateY(-4px) scale(1.05) translateZ(0);
+		box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+	}
+	.logo-card:hover img,
+	.logo-card:focus-within img {
+		filter: grayscale(0%) opacity(1);
+	}
+
+	/* horizontal swipe on tiny screens */
+	@media (max-width: 600px) {
+		.logo-showcase {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			gap: 1rem;
+			padding-bottom: 1rem;
+			-webkit-overflow-scrolling: touch;
+		}
+		.logo-card {
+			flex: 0 0 140px;
+			scroll-snap-align: center;
+		}
+	}
+
+	/* ----------  TRUST STATS  ---------- */
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 1.5rem;
+		list-style: none;
+		padding: 0;
+	}
+	.stats li {
+		text-align: center;
+		padding: 2rem 1rem;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 20px;
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+		transition: transform 0.3s ease;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.stats li:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.stats li:hover {
+		transform: translateY(-4px) translateZ(0);
+	}
+	.stats b {
+		display: block;
+		font-size: clamp(2rem, 5vw, 2.5rem);
+		font-weight: 700;
+		background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		/* Fallback for browsers that don't support background-clip */
+		color: var(--purple);
+	}
+	.stats span {
+		font-size: 0.875rem;
+		color: var(--slate-600);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.logo-showcase::before,
+	.logo-showcase::after {
+		content: "";
+		flex: 0 0 0.75rem; /* 12 px "air" */
+	}
+
+	/* Reduced motion support */
+	@media (prefers-reduced-motion: reduce) {
+		.logo-card,
+		.stats li {
+			transition: none;
+		}
+
+		.logo-card:hover,
+		.logo-card:focus-within,
+		.stats li:hover {
+			transform: translateZ(0);
+		}
+	}
+
+	/* High contrast support */
+	@media (prefers-contrast: high) {
+		.logo-card,
+		.stats li {
+			border: 2px solid #000;
+		}
+
+		.logo-card:focus,
+		.stats li:focus {
+			outline: 3px solid #000;
+		}
+	}
+</style>
+
+<script>
+	function initPartnersSection() {
+		// Respect reduced motion preferences
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		// Enhanced keyboard navigation for logo cards
+		const logoCards = document.querySelectorAll(".logo-card");
+		logoCards.forEach((card, index) => {
+			const elem = card as HTMLElement;
+			elem.addEventListener("keydown", (e) => {
+				if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+					e.preventDefault();
+					const nextCard = logoCards[index + 1] || logoCards[0];
+					(nextCard as HTMLElement).focus();
+				} else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+					e.preventDefault();
+					const prevCard = logoCards[index - 1] || logoCards[logoCards.length - 1];
+					(prevCard as HTMLElement).focus();
+				}
+			});
+		});
+
+		// Enhanced keyboard navigation for stats
+		const statItems = document.querySelectorAll(".stats li");
+		statItems.forEach((item, index) => {
+			const elem = item as HTMLElement;
+			elem.addEventListener("keydown", (e) => {
+				if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+					e.preventDefault();
+					const nextItem = statItems[index + 1] || statItems[0];
+					(nextItem as HTMLElement).focus();
+				} else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+					e.preventDefault();
+					const prevItem = statItems[index - 1] || statItems[statItems.length - 1];
+					(prevItem as HTMLElement).focus();
+				}
+			});
+		});
+
+		// Optimize images if lazy loading isn't supported
+		if (!("loading" in HTMLImageElement.prototype)) {
+			const images = document.querySelectorAll(".logo-card img");
+
+			if ("IntersectionObserver" in window) {
+				const imageObserver = new IntersectionObserver((entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							const img = entry.target as HTMLImageElement;
+							if (img.dataset.src) {
+								img.src = img.dataset.src;
+								img.removeAttribute("data-src");
+							}
+							imageObserver.unobserve(img);
+						}
+					});
+				});
+
+				images.forEach((img) => {
+					if (img.getAttribute("loading") === "lazy") {
+						imageObserver.observe(img);
+					}
+				});
+			}
+		}
+
+		// Optimize scroll performance for mobile swipe
+		const logoShowcase = document.querySelector(".logo-showcase");
+		if (logoShowcase && window.innerWidth <= 600) {
+			let isScrolling = false;
+
+			logoShowcase.addEventListener(
+				"scroll",
+				() => {
+					if (!isScrolling) {
+						requestAnimationFrame(() => {
+							// Could add scroll-based optimizations here
+							isScrolling = false;
+						});
+						isScrolling = true;
+					}
+				},
+				{ passive: true }
+			);
+		}
+
+		// Performance monitoring
+		if ("performance" in window) {
+			const startTime = performance.now();
+
+			// Use requestIdleCallback if available for non-critical work
+			const runWhenIdle = window.requestIdleCallback || setTimeout;
+
+			runWhenIdle(() => {
+				const endTime = performance.now();
+				console.log(`PartnersSection initialized in ${endTime - startTime}ms`);
+
+				// Could send to analytics service
+				// @ts-ignore
+				if (typeof gtag !== "undefined") {
+					// @ts-ignore
+					gtag("event", "component_load", {
+						event_category: "performance",
+						event_label: "partners_section",
+						value: Math.round(endTime - startTime),
+					});
+				}
+			});
+		}
+	}
+
+	// Initialize when DOM is ready
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initPartnersSection);
+	} else {
+		initPartnersSection();
+	}
+
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", initPartnersSection);
+</script>

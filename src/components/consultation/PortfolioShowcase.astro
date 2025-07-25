@@ -1,0 +1,882 @@
+---
+import { fetchFeaturedProjects, type TransformedProject } from "@/lib/projects";
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+
+// Fetch featured projects from Sanity CMS
+let projects = [] as TransformedProject[];
+try {
+	projects = await fetchFeaturedProjects(4);
+} catch (error) {
+	console.error("Failed to fetch projects:", error);
+	projects = [];
+}
+---
+
+<section class="portfolio-showcase py-24">
+	<div class="section">
+		<div class="col-span-12 mx-auto max-w-7xl">
+			<div class="mb-20 text-center">
+				<h2 class="mb-6 font-display text-5xl">Our Portfolio</h2>
+				<p class="mx-auto max-w-3xl text-lg text-slate-600">
+					Explore our latest projects and see how we've helped businesses transform their digital presence with innovative solutions
+				</p>
+			</div>
+
+			{
+				projects.length > 0 && (
+					<div class="portfolio-showcase-container">
+						<div class="portfolio-grid" id="portfolio-grid">
+							{projects.map((project, index) => (
+								<div class="portfolio-item" data-index={index} style={`--delay: ${index * 0.1}s`}>
+									<div class="portfolio-card">
+										<div class="project-image-container">
+											<div class="project-image-wrapper">
+												<Image src={project.image.source} alt={project.image.alt} class="project-image" inferSize={true} />
+												<div class="project-overlay">
+													<div class="project-actions">
+														<a
+															href={`/work/${project.slug}`}
+															class="action-btn view-project"
+															aria-label={`View ${project.title} project`}>
+															<Icon name="ph:eye" class="h-5 w-5" />
+															<span>View Project</span>
+														</a>
+														{project.url && (
+															<a
+																href={project.url}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="action-btn visit-site"
+																aria-label={`Visit ${project.title} live site`}>
+																<Icon name="ph:arrow-square-out" class="h-5 w-5" />
+																<span>Live Site</span>
+															</a>
+														)}
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<div class="project-info">
+											<div class="project-header">
+												<h3 class="project-title">{project.title}</h3>
+												{project.descriptionTitle && <p class="project-subtitle">{project.descriptionTitle}</p>}
+											</div>
+
+											<p class="project-description">{project.description}</p>
+
+											{project.technologies && project.technologies.length > 0 && (
+												<div class="project-technologies">
+													<h4 class="tech-label">Built with</h4>
+													<div class="tech-stack">
+														{project.technologies.slice(0, 4).map((tech) => (
+															<div class="tech-badge">
+																<Icon name={tech.iconName || "ph:gear"} class="h-4 w-4" />
+																<span>{tech.name}</span>
+															</div>
+														))}
+														{project.technologies.length > 4 && (
+															<div class="tech-more">+{project.technologies.length - 4}</div>
+														)}
+													</div>
+												</div>
+											)}
+
+											<div class="project-links">
+												<a href={`/work/${project.slug}`} class="project-link primary">
+													View Details
+													<Icon name="ph:arrow-right" class="h-4 w-4" />
+												</a>
+												{project.url && (
+													<a href={project.url} target="_blank" rel="noopener noreferrer" class="project-link secondary">
+														Live Demo
+														<Icon name="ph:arrow-square-out" class="h-4 w-4" />
+													</a>
+												)}
+											</div>
+										</div>
+									</div>
+								</div>
+							))}
+						</div>
+
+						<div class="portfolio-cta">
+							<a href="/work" class="portfolio-cta-btn">
+								<span>View All Projects</span>
+								<Icon name="ph:arrow-right" class="h-5 w-5" />
+							</a>
+						</div>
+					</div>
+				)
+			}
+
+			{
+				projects.length === 0 && (
+					<div class="portfolio-empty">
+						<div class="empty-state">
+							<Icon name="ph:folder-open" class="mx-auto mb-4 h-16 w-16 text-gray-400" />
+							<h3 class="mb-2 text-xl font-semibold text-gray-600">No Projects Found</h3>
+							<p class="text-gray-500">We're working on some amazing projects. Check back soon!</p>
+						</div>
+					</div>
+				)
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.portfolio-showcase-container {
+		display: flex;
+		flex-direction: column;
+		gap: 4rem;
+	}
+
+	.portfolio-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+		gap: 2rem;
+		align-items: stretch;
+	}
+
+	.portfolio-item {
+		opacity: 0;
+		transform: translateY(50px);
+		animation: portfolioItemFadeIn 0.8s ease-out forwards;
+		animation-delay: var(--delay);
+	}
+
+	@keyframes portfolioItemFadeIn {
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.portfolio-card {
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		border-radius: 24px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+		overflow: hidden;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		display: flex;
+		flex-direction: column;
+		height: 100%; /* Ensure full height within grid */
+	}
+
+	.portfolio-card:hover {
+		transform: translateY(-12px);
+		box-shadow: 0 20px 40px rgba(31, 38, 135, 0.25);
+	}
+
+	.project-image-container {
+		position: relative;
+		aspect-ratio: 16/10; /* Maintain consistent aspect ratio */
+		overflow: hidden;
+		flex-shrink: 0; /* Prevent image container from shrinking */
+	}
+
+	.project-image-wrapper {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.project-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.portfolio-card:hover .project-image {
+		transform: scale(1.1);
+	}
+
+	.project-overlay {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.portfolio-card:hover .project-overlay {
+		opacity: 1;
+	}
+
+	.project-actions {
+		display: flex;
+		gap: 1rem;
+		transform: translateY(20px);
+		transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.portfolio-card:hover .project-actions {
+		transform: translateY(0);
+	}
+
+	.action-btn {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.5rem;
+		background: rgba(255, 255, 255, 0.2);
+		backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		border-radius: 12px;
+		color: white;
+		text-decoration: none;
+		font-weight: 500;
+		font-size: 0.9rem;
+		transition: all 0.3s ease;
+	}
+
+	.action-btn:hover {
+		background: rgba(255, 255, 255, 0.3);
+		transform: translateY(-2px);
+	}
+
+	.project-info {
+		padding: 2rem;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		overflow: hidden;
+	}
+
+	.project-header {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.project-title {
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: #1f2937;
+		line-height: 1.2;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.project-subtitle {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #667eea;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.project-description {
+		color: #4b5563;
+		line-height: 1.6;
+		font-size: 0.95rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.project-technologies {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.tech-label {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: #6b7280;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.tech-stack {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.tech-badge {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.4rem 0.75rem;
+		background: rgba(102, 126, 234, 0.1);
+		border: 1px solid rgba(102, 126, 234, 0.2);
+		border-radius: 8px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: #5b21b6;
+		transition: all 0.3s ease;
+	}
+
+	.tech-badge:hover {
+		background: rgba(102, 126, 234, 0.2);
+		transform: translateY(-1px);
+	}
+
+	.tech-more {
+		padding: 0.4rem 0.75rem;
+		background: rgba(107, 114, 128, 0.1);
+		border: 1px solid rgba(107, 114, 128, 0.2);
+		border-radius: 8px;
+		font-size: 0.75rem;
+		color: #6b7280;
+		font-weight: 500;
+	}
+
+	.project-links {
+		display: flex;
+		gap: 1rem;
+		margin-top: auto;
+		padding-top: 1rem;
+	}
+
+	.project-link {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.5rem;
+		border-radius: 12px;
+		text-decoration: none;
+		font-weight: 500;
+		font-size: 0.9rem;
+		transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+		flex: 1;
+		justify-content: center;
+	}
+
+	.project-link.primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+	}
+
+	.project-link.primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+	}
+
+	.project-link.secondary {
+		background: transparent;
+		color: #667eea;
+		border: 1px solid rgba(102, 126, 234, 0.3);
+	}
+
+	.project-link.secondary:hover {
+		background: rgba(102, 126, 234, 0.1);
+		transform: translateY(-2px);
+	}
+
+	.portfolio-cta {
+		display: flex;
+		justify-content: center;
+		margin-top: 2rem;
+	}
+
+	.portfolio-cta-btn {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem 2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		text-decoration: none;
+		border-radius: 16px;
+		font-weight: 600;
+		font-size: 1.1rem;
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.portfolio-cta-btn:hover {
+		transform: translateY(-4px) scale(1.02);
+		box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+	}
+
+	.portfolio-empty {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 300px;
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 3rem;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.8));
+		backdrop-filter: blur(20px);
+		border-radius: 24px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+	}
+
+	/* Tablet styles */
+	@media (max-width: 1200px) {
+		.portfolio-grid {
+			grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+		}
+	}
+
+	/* Mobile styles - FIXED VERSION */
+	@media (max-width: 768px) {
+		.portfolio-showcase-container {
+			width: 100%;
+		}
+
+		.portfolio-grid {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+			padding: 0 1rem;
+		}
+
+		.portfolio-card {
+			width: 100%;
+			max-width: none;
+			margin: 0;
+			min-height: auto;
+			transition: all 0.3s ease;
+		}
+
+		.project-image-container {
+			aspect-ratio: 16/10;
+			width: 100%;
+			min-height: 200px;
+		}
+
+		.project-image {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: center;
+		}
+
+		.project-overlay {
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+		}
+
+		.project-info {
+			padding: 1.5rem;
+			gap: 1.25rem;
+			min-width: 0;
+		}
+
+		.project-title {
+			font-size: 1.3rem;
+			white-space: normal;
+			overflow: visible;
+			text-overflow: initial;
+			line-height: 1.3;
+		}
+
+		.project-subtitle {
+			white-space: normal;
+			overflow: visible;
+			text-overflow: initial;
+		}
+
+		.project-description {
+			-webkit-line-clamp: 4;
+			line-height: 1.5;
+		}
+
+		.project-links {
+			flex-direction: column;
+			gap: 0.75rem;
+			width: 100%;
+		}
+
+		.project-link {
+			width: 100%;
+			padding: 0.875rem 1.5rem;
+			justify-content: center;
+			min-height: 44px;
+		}
+
+		.tech-stack {
+			gap: 0.4rem;
+			flex-wrap: wrap;
+		}
+
+		.tech-badge {
+			padding: 0.3rem 0.6rem;
+			font-size: 0.7rem;
+			min-height: 32px;
+			align-items: center;
+		}
+
+		.action-btn {
+			padding: 0.6rem 1.2rem;
+			font-size: 0.85rem;
+			min-height: 44px;
+		}
+
+		.project-actions {
+			flex-direction: column;
+			gap: 0.75rem;
+			align-items: center;
+			width: 100%;
+			position: relative;
+			z-index: 10;
+		}
+
+		.portfolio-cta-btn {
+			padding: 1rem 2rem;
+			font-size: 1rem;
+			min-height: 48px;
+			margin: 1rem;
+		}
+
+		.portfolio-empty {
+			padding: 2rem 1rem;
+			min-height: 250px;
+		}
+
+		.empty-state {
+			padding: 2rem 1.5rem;
+			margin: 0 auto;
+			max-width: 100%;
+		}
+	}
+
+	/* Small mobile styles */
+	@media (max-width: 480px) {
+		.portfolio-grid {
+			padding: 0 0.75rem;
+			gap: 1.25rem;
+		}
+
+		.project-info {
+			padding: 1.25rem;
+			gap: 1rem;
+		}
+
+		.project-title {
+			font-size: 1.2rem;
+		}
+
+		.project-description {
+			font-size: 0.9rem;
+			-webkit-line-clamp: 3;
+		}
+
+		.tech-badge {
+			padding: 0.25rem 0.5rem;
+			font-size: 0.65rem;
+		}
+
+		.portfolio-cta-btn {
+			padding: 0.875rem 1.5rem;
+			font-size: 0.95rem;
+			width: calc(100% - 2rem);
+			max-width: 300px;
+		}
+
+		.portfolio-showcase {
+			padding: 3rem 0;
+		}
+
+		.section {
+			padding: 0 1rem;
+		}
+
+		.portfolio-showcase h2 {
+			font-size: 2.5rem;
+			margin-bottom: 1rem;
+		}
+
+		.portfolio-showcase p {
+			font-size: 1rem;
+			padding: 0 1rem;
+		}
+	}
+
+	/* Extra small screens */
+	@media (max-width: 320px) {
+		.portfolio-grid {
+			padding: 0 0.5rem;
+		}
+
+		.project-info {
+			padding: 1rem;
+		}
+
+		.project-title {
+			font-size: 1.1rem;
+		}
+
+		.tech-badge {
+			font-size: 0.6rem;
+			padding: 0.2rem 0.4rem;
+		}
+
+		.portfolio-cta-btn {
+			font-size: 0.9rem;
+			padding: 0.75rem 1.25rem;
+		}
+	}
+
+	/* Accessibility - Reduced motion */
+	@media (prefers-reduced-motion: no-preference) {
+		.portfolio-item:nth-child(even) {
+			animation-delay: calc(var(--delay) + 0.1s);
+		}
+		.tech-badge,
+		.action-btn,
+		.project-link {
+			transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.portfolio-item {
+			animation: none;
+			opacity: 1;
+			transform: none;
+		}
+		.portfolio-card:hover .project-image {
+			transform: none;
+		}
+		.tech-badge:hover,
+		.action-btn:hover,
+		.project-link:hover {
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	function debounce(fn, wait) {
+		let timeout;
+		return (...args) => {
+			clearTimeout(timeout);
+			timeout = setTimeout(() => fn(...args), wait);
+		};
+	}
+
+	function initPortfolioShowcase() {
+		const elements = {
+			grid: document.getElementById("portfolio-grid"),
+			ctaBtn: document.querySelector(".portfolio-cta-btn"),
+			cards: document.querySelectorAll(".portfolio-card"),
+		};
+
+		if (!elements.grid) return;
+
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		const setupAnimations = () => {
+			const portfolioItems = gsap.utils.toArray(".portfolio-item");
+
+			// Batch animations for better performance
+			gsap.fromTo(
+				portfolioItems,
+				{
+					opacity: 0,
+					y: 60,
+					scale: 0.9,
+				},
+				{
+					opacity: 1,
+					y: 0,
+					scale: 1,
+					duration: 0.8,
+					ease: "power3.out",
+					stagger: 0.15,
+					scrollTrigger: {
+						trigger: elements.grid,
+						start: "top 85%",
+						toggleActions: "play none none reverse",
+					},
+				}
+			);
+
+			// Tech badges and project links animation
+			portfolioItems.forEach((item, index) => {
+				const techBadges = item.querySelectorAll(".tech-badge");
+				const projectLinks = item.querySelectorAll(".project-link");
+
+				if (!prefersReducedMotion) {
+					gsap.fromTo(
+						techBadges,
+						{ opacity: 0, scale: 0.8, y: 10 },
+						{
+							opacity: 1,
+							scale: 1,
+							y: 0,
+							duration: 0.5,
+							ease: "back.out(1.7)",
+							stagger: 0.1,
+							scrollTrigger: {
+								trigger: item,
+								start: "top 70%",
+								toggleActions: "play none none reverse",
+							},
+						}
+					);
+
+					gsap.fromTo(
+						projectLinks,
+						{ opacity: 0, x: -20 },
+						{
+							opacity: 1,
+							x: 0,
+							duration: 0.6,
+							ease: "power2.out",
+							stagger: 0.1,
+							scrollTrigger: {
+								trigger: item,
+								start: "top 60%",
+								toggleActions: "play none none reverse",
+							},
+						}
+					);
+				}
+			});
+
+			// CTA button animation
+			if (elements.ctaBtn && !prefersReducedMotion) {
+				gsap.fromTo(
+					elements.ctaBtn,
+					{ opacity: 0, y: 30, scale: 0.9 },
+					{
+						opacity: 1,
+						y: 0,
+						scale: 1,
+						duration: 0.8,
+						ease: "back.out(1.7)",
+						scrollTrigger: {
+							trigger: ".portfolio-cta",
+							start: "top 90%",
+							toggleActions: "play none none reverse",
+						},
+					}
+				);
+
+				// Magnetic effect for desktop
+				if (window.innerWidth > 768) {
+					const magneticMove = debounce((e) => {
+						const rect = elements.ctaBtn.getBoundingClientRect();
+						const x = e.clientX - rect.left - rect.width / 2;
+						const y = e.clientY - rect.top - rect.height / 2;
+						gsap.to(elements.ctaBtn, {
+							x: x * 0.1,
+							y: y * 0.1,
+							duration: 0.3,
+							ease: "power2.out",
+						});
+					}, 16);
+
+					const magneticLeave = () => {
+						gsap.to(elements.ctaBtn, {
+							x: 0,
+							y: 0,
+							duration: 0.5,
+							ease: "elastic.out(1, 0.3)",
+						});
+					};
+
+					elements.ctaBtn.addEventListener("mousemove", magneticMove);
+					elements.ctaBtn.addEventListener("mouseleave", magneticLeave);
+					window.__portfolioCleanupCta = () => {
+						elements.ctaBtn.removeEventListener("mousemove", magneticMove);
+						elements.ctaBtn.removeEventListener("mouseleave", magneticLeave);
+					};
+				}
+			}
+
+			// Card hover effects
+			elements.cards.forEach((card) => {
+				if (prefersReducedMotion) return;
+
+				const techBadges = card.querySelectorAll(".tech-badge");
+				const hoverAnimation = gsap.to(techBadges, {
+					y: -2,
+					duration: 0.3,
+					stagger: 0.05,
+					ease: "power2.out",
+					paused: true,
+				});
+
+				card.addEventListener("mouseenter", () => hoverAnimation.play());
+				card.addEventListener("mouseleave", () => hoverAnimation.reverse());
+			});
+		};
+
+		// Cleanup function
+		const cleanup = () => {
+			ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+			window.__portfolioCleanupCta?.();
+			elements.cards.forEach((card) => {
+				card.replaceWith(card.cloneNode(true));
+			});
+			delete window.__portfolioCleanup;
+			delete window.__portfolioCleanupCta;
+		};
+
+		window.__portfolioCleanup = cleanup;
+
+		// Lazy initialization with IntersectionObserver
+		if ("IntersectionObserver" in window) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							setupAnimations();
+							observer.unobserve(elements.grid);
+						}
+					});
+				},
+				{ threshold: 0.1 }
+			);
+
+			observer.observe(elements.grid);
+		} else {
+			setupAnimations();
+		}
+
+		// Performance monitoring
+		if ("performance" in window) {
+			window.requestIdleCallback?.(() => {
+				const endTime = performance.now();
+				console.log(`PortfolioShowcase initialized in ${endTime - performance.now()}ms`);
+			});
+		}
+	}
+
+	// Initialize with lazy loading
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initPortfolioShowcase);
+	} else {
+		initPortfolioShowcase();
+	}
+
+	// Handle Astro page transitions
+	document.addEventListener("astro:page-load", () => {
+		window.__portfolioCleanup?.();
+		initPortfolioShowcase();
+	});
+</script>
