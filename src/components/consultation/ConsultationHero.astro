@@ -1,12 +1,10 @@
 ---
 // src/components/consultation/ConsultationHero.astro
-import { Image } from "astro:assets";
 import Title from "@components/global/Title.astro";
 // Lazy load the hero image with proper loading strategy
-import heroImage from "@assets/images/consultation/hero-image.png";
 ---
 
-<section class="consultation-hero-page relative min-h-screen overflow-hidden bg-gray-50" aria-labelledby="consultation-hero-title">
+<section class="consultation-hero-page relative min-h-screen overflow-hidden" aria-labelledby="consultation-hero-title">
 	<!-- Optimized background with reduced DOM nodes -->
 	<div class="absolute inset-0 bg-gradient-to-br from-gray-50/50 via-white to-purple-50/50" aria-hidden="true">
 		<div
@@ -296,7 +294,7 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		}
 	}
 
-	/* Optimized card styling */
+	/* FIXED: Responsive card styling */
 	.consultation-card {
 		position: relative;
 		width: 100%;
@@ -312,10 +310,13 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		overflow: hidden;
 		transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		/* FIXED: Responsive grid that adapts to content */
+		grid-template-columns: minmax(320px, 1fr) minmax(280px, 0.8fr);
 		gap: 0;
 		will-change: transform;
 		transform: translateZ(0);
+		/* Prevent overflow */
+		min-width: 0;
 	}
 
 	.consultation-card:hover {
@@ -331,6 +332,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
+		/* Prevent overflow */
+		min-width: 0;
+		overflow: hidden;
 	}
 
 	.form-header {
@@ -359,18 +363,24 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
+		/* Prevent form overflow */
+		min-width: 0;
 	}
 
 	.form-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 1.5rem;
+		/* Ensure grid doesn't overflow */
+		min-width: 0;
 	}
 
 	.form-group {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
+		/* Prevent individual form groups from overflowing */
+		min-width: 0;
 	}
 
 	.form-group-full {
@@ -402,6 +412,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		background: rgba(255, 255, 255, 0.8);
 		font-family: inherit;
 		line-height: 1.5;
+		/* Ensure inputs don't overflow */
+		width: 100%;
+		box-sizing: border-box;
 	}
 
 	.form-input:focus,
@@ -514,7 +527,7 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		border-color: #fecaca;
 	}
 
-	/* Visual section with performance optimizations */
+	/* FIXED: Visual section with better responsive behavior */
 	.consultation-visual-wrapper {
 		padding: 3rem;
 		display: flex;
@@ -522,6 +535,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		gap: 2rem;
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 		position: relative;
+		/* Prevent overflow and ensure proper sizing */
+		min-width: 0;
+		overflow: hidden;
 	}
 
 	.hero-image-container {
@@ -533,6 +549,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		backdrop-filter: blur(10px);
 		-webkit-backdrop-filter: blur(10px);
 		border: 1px solid rgba(255, 255, 255, 0.2);
+		/* Ensure container doesn't overflow */
+		width: 100%;
+		max-width: 100%;
 	}
 
 	.hero-image-placeholder {
@@ -670,6 +689,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		padding: 2rem;
 		color: white;
 		font-style: normal; /* Override address default styling */
+		/* Prevent overflow */
+		width: 100%;
+		box-sizing: border-box;
 	}
 
 	.contact-title {
@@ -694,6 +716,8 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+		/* Prevent overflow of contact items */
+		min-width: 0;
 	}
 
 	.contact-link {
@@ -701,6 +725,9 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		text-decoration: none;
 		font-weight: 500;
 		transition: opacity 0.3s ease;
+		/* Allow text to wrap if needed */
+		word-break: break-word;
+		min-width: 0;
 	}
 
 	.contact-link:hover,
@@ -729,11 +756,89 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 		flex-shrink: 0;
 	}
 
-	/* Enhanced responsive design */
+	/* ENHANCED: Better responsive breakpoints */
+
+	/* Large laptops and small desktops */
+	@media (max-width: 1200px) {
+		.consultation-card {
+			/* Adjust grid for smaller screens */
+			grid-template-columns: minmax(300px, 1.2fr) minmax(250px, 0.8fr);
+			max-width: 1000px;
+		}
+
+		.consultation-form-wrapper,
+		.consultation-visual-wrapper {
+			padding: 2.5rem;
+		}
+
+		.form-title {
+			font-size: clamp(1.5rem, 2.5vw, 2rem);
+		}
+	}
+
+	/* Small laptops - CRITICAL FIX */
+	@media (max-width: 1024px) {
+		.consultation-card {
+			/* More flexible grid for small laptops */
+			grid-template-columns: minmax(280px, 1.3fr) minmax(220px, 0.7fr);
+			max-width: 900px;
+		}
+
+		.consultation-form-wrapper {
+			padding: 2rem;
+		}
+
+		.consultation-visual-wrapper {
+			padding: 2rem;
+		}
+
+		.form-grid {
+			gap: 1.25rem;
+		}
+
+		.hero-image-container {
+			/* Reduce aspect ratio on smaller screens */
+			aspect-ratio: 4/3;
+		}
+
+		.contact-info-section {
+			padding: 1.5rem;
+		}
+
+		.contact-title {
+			font-size: 1.3rem;
+		}
+	}
+
+	/* Tablet landscape */
+	@media (max-width: 900px) {
+		.consultation-card {
+			/* Even more flexible for tablets */
+			grid-template-columns: 1fr;
+			max-width: 700px;
+		}
+
+		.consultation-form-wrapper,
+		.consultation-visual-wrapper {
+			padding: 2rem;
+		}
+
+		/* Reorder sections on tablet */
+		.consultation-visual-wrapper {
+			order: -1;
+		}
+	}
+
+	/* Enhanced responsive design - Mobile and Tablet */
 	@media (max-width: 768px) {
+		.consultation-flow-container {
+			padding: 0 0.5rem;
+		}
+
 		.consultation-card {
 			grid-template-columns: 1fr;
 			max-width: 100%;
+			margin: 0 1rem;
 		}
 
 		.consultation-form-wrapper,
@@ -743,6 +848,7 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 
 		.form-grid {
 			grid-template-columns: 1fr;
+			gap: 1.5rem;
 		}
 
 		.form-title {
@@ -765,9 +871,18 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 			min-height: 44px;
 			font-size: 16px; /* Prevent zoom on iOS */
 		}
+
+		.hero-image-container {
+			aspect-ratio: 3/2;
+		}
 	}
 
+	/* Small mobile */
 	@media (max-width: 480px) {
+		.consultation-card {
+			margin: 0 0.5rem;
+		}
+
 		.consultation-form-wrapper,
 		.consultation-visual-wrapper {
 			padding: 1.5rem;
@@ -775,6 +890,26 @@ import heroImage from "@assets/images/consultation/hero-image.png";
 
 		.form-title {
 			font-size: 1.75rem;
+		}
+
+		.form-grid {
+			gap: 1.25rem;
+		}
+
+		.contact-info-section {
+			padding: 1.25rem;
+		}
+	}
+
+	/* Extra small screens */
+	@media (max-width: 360px) {
+		.consultation-form-wrapper,
+		.consultation-visual-wrapper {
+			padding: 1.25rem;
+		}
+
+		.form-title {
+			font-size: 1.5rem;
 		}
 	}
 
