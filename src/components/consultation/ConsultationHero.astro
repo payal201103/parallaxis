@@ -37,7 +37,7 @@ import Title from "@components/global/Title.astro";
 						<div class="consultation-form-wrapper">
 							<div class="form-header">
 								<h2 class="form-title" id="form-title">Start Your Digital Journey</h2>
-								<p class="form-subtitle" id="form-subtitle">Fill out the form below, and our team will reach out within 24 hours</p>
+								<p class="form-subtitle" id="form-subtitle">Fill out the form below, and our team will reach out within 48 hours</p>
 							</div>
 
 							<form
@@ -1168,7 +1168,7 @@ import Title from "@components/global/Title.astro";
 						throw new Error(`Server error: ${response.status}`);
 					}
 
-					showStatus("Message sent successfully! We'll get back to you within 24 hours.", "success");
+					showStatus("Message sent successfully! We'll get back to you within 48 hours.", "success");
 					form.reset();
 
 					// Clear validation states
