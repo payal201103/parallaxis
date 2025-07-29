@@ -1,5 +1,5 @@
 ---
-import Title from "../global/Title.astro";
+// import Title from "../global/Title.astro";
 import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
@@ -15,11 +15,12 @@ const translatePath = useTranslatedPath(lang);
 					<div class="inline-flex items-center justify-center gap-4">
 						<span class="font-mono text-xs font-semibold uppercase tracking-wide">{t("thanks.subtitle")}</span>
 					</div>
-					<h1 class="font-display text-3xl font-extrabold sm:text-4xl md:text-5xl lg:text-6xl">{t("thanks.title")}</h1>
+					<h1 id="animated-title" class="font-display text-3xl font-extrabold sm:text-4xl md:text-5xl lg:text-8xl">{t("thanks.title")}</h1>
 				</div>
 			</div>
 
-			<p class="mt-6 text-base leading-7 text-gray-600">{t("thanks.content")}</p>
+			<p class="mt-6 text-base leading-7 text-gray-600">{t("thanks.discription")}</p>
+			<p class="text-base leading-7 text-gray-600">{t("thanks.content")}</p>
 			<div class="mt-10 flex items-center justify-center gap-x-6">
 				<div class="squircle-bg rounded-lg bg-zinc-900">
 					<a
@@ -55,4 +56,56 @@ const translatePath = useTranslatedPath(lang);
 			74.1% 44.1%
 		);
 	}
+
+	#animated-title {
+		opacity: 0;
+		transform: translateY(50px) scale(0.9);
+		animation: titleAnimation 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+	}
+
+	@keyframes titleAnimation {
+		0% {
+			opacity: 0;
+			transform: translateY(50px) scale(0.9);
+		}
+		60% {
+			opacity: 1;
+			transform: translateY(-5px) scale(1.02);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
 </style>
+
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		const animatedTitle = document.getElementById("animated-title");
+
+		if (animatedTitle) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							(entry.target as HTMLElement).style.animationPlayState = "running";
+						}
+					});
+				},
+				{
+					threshold: 0.1,
+				},
+			);
+
+			observer.observe(animatedTitle);
+		}
+		if (animatedTitle) {
+			animatedTitle.addEventListener("click", function () {
+				this.style.animation = "none";
+				setTimeout(() => {
+					this.style.animation = "titleAnimation 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards";
+				}, 10);
+			});
+		}
+	});
+</script>

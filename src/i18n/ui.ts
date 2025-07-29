@@ -85,6 +85,7 @@ export const ui = {
 		"thanks.subtitle": "Mail sent successfully",
 		"thanks.title": "Thank you",
 		"thanks.content": "We will get back to you as soon as possible",
+		"thanks.discription": "We're here to bring your concept to life, manage your ongoing project, or expand your existing devlopment team. Our expertise spans across various domains, ensuring we can meet your specific needs.",
 		"contact.title": "Contact",
 		"contact.subtitle": "Reach Out to Transform Your Enterprise Digital Solutions!",
 		"contact.firstName": "First Name",
