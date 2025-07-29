@@ -153,3 +153,16 @@ html {
 @view-transition {
 	navigation: auto;
 }
+
+@layer utilities {
+	/* Hide scrollbar for WebKit-based browsers (Chrome, Safari, Edge, Opera) */
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* Hide scrollbar for Firefox and Internet Explorer/Edge */
+	.no-scrollbar {
+		-ms-overflow-style: none; /* IE and Edge */
+		scrollbar-width: none; /* Firefox */
+	}
+}
