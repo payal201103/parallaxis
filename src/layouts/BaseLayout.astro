@@ -97,10 +97,26 @@ function cursorFollowerActive() {
 			<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5S9BW5L7" height="0" width="0" style="display:none;visibility:hidden">
 			</iframe>
 		</noscript>
+
 		<BackgroundTexture />
 		<Navigation />
 		{cursorFollowerActive() && <BlobCursorFollower />}
 		<slot />
 		<Footer />
+		<!--Start of Tawk.to Script-->
+		<script type="text/javascript">
+			var Tawk_API = Tawk_API || {},
+				Tawk_LoadStart = new Date();
+			(function () {
+				var s1 = document.createElement("script"),
+					s0 = document.getElementsByTagName("script")[0];
+				s1.async = true;
+				s1.src = "https://embed.tawk.to/6888c4374ae83b191c0c8ff6/1j1b3sv2g";
+				s1.charset = "UTF-8";
+				s1.setAttribute("crossorigin", "*");
+				s0.parentNode.insertBefore(s1, s0);
+			})();
+		</script>
+		<!--End of Tawk.to Script-->
 	</body>
 </html>
