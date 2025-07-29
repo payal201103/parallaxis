@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl,
+	 useTranslations, useTranslatedPath } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -29,7 +30,7 @@ let pages = [
 		url: "/blog/",
 	},
 	{
-		title: t("contacts"),
+		title: t("contact"),
 		url: "/contact/",
 	},
 ];
