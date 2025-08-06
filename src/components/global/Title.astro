@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 
 interface Props {
+	id?: string;
 	title: string;
 	subtitle?: string;
 	description?: string;
@@ -13,7 +14,7 @@ interface Props {
 	animated?: boolean;
 }
 
-const { title, subtitle, description, class: className, titleClass, center = true, animated = false, link = "", linkText = "" } = Astro.props;
+const { id, title, subtitle, description, class: className, titleClass, center = true, animated = false, link = "", linkText = "" } = Astro.props;
 
 // Split title into lines if it contains a separator
 const titleLines = title.includes("|") ? title.split("|").map((line) => line.trim()) : [title];
@@ -22,7 +23,7 @@ const titleLines = title.includes("|") ? title.split("|").map((line) => line.tri
 const titleId = `title-${Math.random().toString(36).substr(2, 9)}`;
 ---
 
-<div class:list={["flex", center ? "md:justify-center" : "", "text-center md:text-left", className]} id={titleId} data-animated={animated}>
+<div id={id} class:list={["flex", center ? "md:justify-center" : "", "text-center md:text-left", className]} id={titleId} data-animated={animated}>
 	<div class="inline-flex flex-col gap-4">
 		{
 			subtitle && (
