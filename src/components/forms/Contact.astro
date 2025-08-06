@@ -196,11 +196,11 @@ const t = useTranslations(lang);
 			const message = formData.get("message") as string;
 
 			const data = {
-				firstName: firstName || "",
-				lastName: lastName || "",
-				email: email || "",
-				subject: subject || "",
-				message: message || "",
+				firstName: firstName.trim() || "",
+				lastName: lastName.trim() || "",
+				email: email.trim() || "",
+				subject: subject.trim() || "",
+				message: message.trim() || "",
 				formType: "Contact Us",
 			};
 
