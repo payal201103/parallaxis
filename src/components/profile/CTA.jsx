@@ -111,7 +111,7 @@ export const FinalCTASection = ({ email }) => {
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </motion.a>
           
-          <motion.a
+          {/* <motion.a
             href="https://calendly.com/alexjohnson"
             target="_blank"
             rel="noopener noreferrer"
@@ -126,7 +126,7 @@ export const FinalCTASection = ({ email }) => {
             <Calendar className="w-5 h-5" />
             <span>View Calendar</span>
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-          </motion.a>
+          </motion.a> */}
         </motion.div>
         
         <motion.p 

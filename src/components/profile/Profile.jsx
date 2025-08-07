@@ -12,16 +12,25 @@ export const Profile = (props) => {
 
   const profileData = {
     name: props.name || 'John Doe',
-    title: props.title || 'Full Stack Developer',
+    title: props.title || 'Building Tomorrow\'s Digital Solutions',
+    jobTitle: props.jobTitle || 'Full Stack Developer',
+    description: props.description || 'Passionate developer creating amazing digital experiences with modern technologies.',
     email: props.email || 'john@example.com',
     phone: props.phone || '+1 (555) 123-4567',
     photo: props.photo || '/placeholder-profile.jpg',
     bio: props.bio || 'Passionate developer creating amazing digital experiences with modern technologies.',
+    subTitles: props.subTitles || [],
+    problems: props.problems || [],
+    solutions: props.solutions || [],
+    services: props.services || [],
     socialLinks: {
       linkedin: props.socialLinks?.linkedin || '#',
       github: props.socialLinks?.github || '#',
       twitter: props.socialLinks?.twitter || '#',
       website: props.socialLinks?.website || '#',
+      whatsUp: props.socialLinks?.whatsUp || '#',
+      phone: props.socialLinks?.phone || '#',
+      email: props.socialLinks?.email || '#',
     },
   };
 
@@ -35,7 +44,7 @@ export const Profile = (props) => {
     <div className="profile-container relative min-h-screen bg-black/90 text-white overflow-hidden mt-16 lg:mt-24">
       <AnimatePresence mode="wait">
         {isLoading ? (
-          <DotGridLoader 
+          <DotGridLoader
             key="loader"
             onComplete={handleLoadingComplete}
             companyLogo={props.companyLogo}
@@ -43,13 +52,13 @@ export const Profile = (props) => {
         ) : (
           <div key="content" className="relative z-10">
             {/* <BackgroundElements /> */}
-            
+
             <div className="scroll-progress fixed top-0 left-0 w-full h-0.5 bg-gradient-to-r from-white/50 to-white/80 z-50 origin-left scale-x-0 transition-transform duration-100" />
-            
+
             <main className="relative z-10">
               <ProfileHero profileData={profileData} photoAlt={photoAlt} />
-              <ProblemSolutionSection />
-              <ServicesSection />
+              <ProblemSolutionSection profileData={profileData} />
+              <ServicesSection profileData={profileData} />
               <FinalCTASection email={profileData.email} />
             </main>
           </div>

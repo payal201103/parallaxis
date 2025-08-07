@@ -4,141 +4,155 @@ import { Profile } from "../profile/Profile";
 
 const props = Astro.props;
 
-let profileData;
+let profileData: TransformedProfile;
 
 try {
-  if (props.profileId) {
-    const specificProfile = await fetchProfileById(props.profileId);
-    profileData = specificProfile || (await getProfileWithFallback());
-  } else {
-    profileData = await getProfileWithFallback();
-  }
+	if (props.profileId) {
+		const specificProfile = await fetchProfileById(props.profileId);
+		profileData = specificProfile || (await getProfileWithFallback());
+	} else {
+		profileData = await getProfileWithFallback();
+	}
 } catch (error) {
-  console.error("Error fetching profile data:", error);
-  profileData = await getProfileWithFallback();
+	console.error("Error fetching profile data:", error);
+	profileData = await getProfileWithFallback();
 }
 
 const finalData = {
-  name: props.name || profileData.name,
-  title: props.title || profileData.title,
-  email: props.email || profileData.email,
-  phone: props.phone || profileData.phone,
-  photo: props.photo || profileData.photo,
-  bio: props.bio || profileData.bio,
-  companyLogo: props.companyLogo || profileData.companyLogo || '/logo.svg',
-  socialLinks: {
-    linkedin: props.socialLinks?.linkedin || profileData.socialLinks.linkedin,
-    github: props.socialLinks?.github || profileData.socialLinks.github,
-    twitter: props.socialLinks?.twitter || profileData.socialLinks.twitter,
-    website: props.socialLinks?.website || profileData.socialLinks.website,
-  },
+	name: props.name || profileData.name,
+	title: props.title || profileData.title,
+	jobTitle: props.jobTitle || profileData.jobTitle,
+	description: props.description || profileData.description,
+	email: props.email || profileData.email,
+	phone: props.phone || profileData.phone,
+	photo: props.photo || profileData.photo,
+	bio: props.bio || profileData.bio,
+	companyLogo: props.companyLogo || profileData.companyLogo || "/logo.svg",
+	subTitles: props.subTitles || profileData.subTitles,
+	problems: props.problems || profileData.problems,
+	solutions: props.solutions || profileData.solutions,
+	services: props.services || profileData.services,
+	socialLinks: {
+		linkedin: props.socialLinks?.linkedin || profileData.socialLinks.linkedin,
+		whatsUp: props.socialLinks?.whatsUp || profileData.socialLinks.whatsUp,
+		phone: props.socialLinks?.phone || profileData.socialLinks.phone,
+		email: props.socialLinks?.email || profileData.socialLinks.email,
+	},
 };
 ---
 
 <Profile {...finalData} client:load />
 
 <script>
-  document.body.style.overflow = 'hidden';
-  
-  setTimeout(() => {
-    document.body.style.overflow = 'auto';
-  }, 4000);
+	document.body.style.overflow = "hidden";
 
-  const scrollProgress = document.querySelector('.scroll-progress');
-  
-  if (scrollProgress) {
-    const updateScrollProgress = () => {
-      const scrollTop = document.documentElement.scrollTop;
-      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scrollPercentage = (scrollTop / scrollHeight) * 100;
-      scrollProgress.style.transform = `scaleX(${scrollPercentage / 100})`;
-    };
+	setTimeout(() => {
+		document.body.style.overflow = "auto";
+	}, 4000);
 
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          updateScrollProgress();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    });
-  }
+	const scrollProgress = document.querySelector(".scroll-progress");
 
-  document.addEventListener('click', (e) => {
-    const target = e?.target?.closest('a[href^="#"]');
-    if (target) {
-      e.preventDefault();
-      const href = target.getAttribute('href');
-      const element = document.querySelector(href);
-      if (element) {
-        element.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-    }
-  });
+	if (scrollProgress) {
+		const updateScrollProgress = () => {
+			const scrollTop = document.documentElement.scrollTop;
+			const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+			const scrollPercentage = (scrollTop / scrollHeight) * 100;
+			scrollProgress.style.transform = `scaleX(${scrollPercentage / 100})`;
+		};
 
-  console.log('🚀 Enhanced React profile page with dot grid loader loaded successfully!');
+		let ticking = false;
+		window.addEventListener("scroll", () => {
+			if (!ticking) {
+				requestAnimationFrame(() => {
+					updateScrollProgress();
+					ticking = false;
+				});
+				ticking = true;
+			}
+		});
+	}
+
+	document.addEventListener("click", (e) => {
+		const target = e?.target?.closest('a[href^="#"]');
+		if (target) {
+			e.preventDefault();
+			const href = target.getAttribute("href");
+			const element = document.querySelector(href);
+			if (element) {
+				element.scrollIntoView({
+					behavior: "smooth",
+					block: "start",
+				});
+			}
+		}
+	});
+
+	console.log("🚀 Enhanced React profile page with dynamic data loaded successfully!");
 </script>
 
 <style>
-  html {
-    scroll-behavior: smooth;
-  }
+	html {
+		scroll-behavior: smooth;
+	}
 
-  body {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+	body {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+		font-family:
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			"Segoe UI",
+			Roboto,
+			sans-serif;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 
-  body.loading {
-    overflow: hidden;
-  }
+	body.loading {
+		overflow: hidden;
+	}
 
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+	@media (prefers-reduced-motion: reduce) {
+		* {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
 
-  button:focus,
-  a:focus {
-    outline: 2px solid rgba(255, 255, 255, 0.5);
-    outline-offset: 2px;
-  }
+	button:focus,
+	a:focus {
+		outline: 2px solid rgba(255, 255, 255, 0.5);
+		outline-offset: 2px;
+	}
 
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
+	::-webkit-scrollbar {
+		width: 8px;
+	}
 
-  ::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-  }
+	::-webkit-scrollbar-track {
+		background: rgba(0, 0, 0, 0.1);
+	}
 
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-  }
+	::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 4px;
+	}
 
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(255, 255, 255, 0.3);
+	}
 
-  .profile-container {
-    min-height: 100vh;
-  }
+	.profile-container {
+		min-height: 100vh;
+	}
 </style>

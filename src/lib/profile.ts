@@ -4,12 +4,15 @@ export interface SanityProfile {
   _id: string;
   name: string;
   title: string;
+  subTitles?: string[];
+  description?: string;
+  jobTitle?: string;
   email: string;
-  phone: string;
+  phone?: string;
   slug?: {
     _type: "slug";
     current: string;
-  }; 
+  };
   photo?: {
     asset?: {
       _ref?: string;
@@ -20,24 +23,57 @@ export interface SanityProfile {
   bio?: string;
   socialLinks?: {
     linkedin?: string;
-    github?: string;
+    whatsUp?: string;
+    phone?: string;
+    email?: string;
   };
+  problems?: string[];
+  solutions?: Array<{
+    number: string;
+    title: string;
+    text: string;
+  }>;
+  services?: Array<{
+    title: string;
+    description: string;
+    features?: string[];
+    cta?: string;
+    iconName?: string;
+  }>;
 }
 
 export interface TransformedProfile {
   id: string;
   name: string;
   title: string;
+  subTitles?: string[];
+  description?: string;
+  jobTitle?: string;
   email: string;
-  phone: string;
-  slug: string; // Added slug field
+  phone?: string;
+  slug: string;
   photo: string;
   photoAlt: string;
   bio?: string;
   socialLinks: {
     linkedin?: string;
-    github?: string;
+    whatsUp?: string;
+    phone?: string;
+    email?: string;
   };
+  problems?: string[];
+  solutions?: Array<{
+    number: string;
+    title: string;
+    text: string;
+  }>;
+  services?: Array<{
+    title: string;
+    description: string;
+    features?: string[];
+    cta?: string;
+    iconName?: string;
+  }>;
 }
 
 export const profileQueries = {
@@ -45,6 +81,9 @@ export const profileQueries = {
     _id,
     name,
     title,
+    subTitles,
+    description,
+    jobTitle,
     email,
     phone,
     slug,
@@ -58,7 +97,22 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      github,
+      whatsUp,
+      phone,
+      email
+    },
+    problems,
+    solutions[] {
+      number,
+      title,
+      text
+    },
+    services[] {
+      title,
+      description,
+      features,
+      cta,
+      iconName
     }
   }`,
 
@@ -66,6 +120,9 @@ export const profileQueries = {
     _id,
     name,
     title,
+    subTitles,
+    description,
+    jobTitle,
     email,
     phone,
     slug,
@@ -79,7 +136,22 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      github,
+      whatsUp,
+      phone,
+      email
+    },
+    problems,
+    solutions[] {
+      number,
+      title,
+      text
+    },
+    services[] {
+      title,
+      description,
+      features,
+      cta,
+      iconName
     }
   }`,
 
@@ -87,6 +159,9 @@ export const profileQueries = {
     _id,
     name,
     title,
+    subTitles,
+    description,
+    jobTitle,
     email,
     phone,
     slug,
@@ -100,7 +175,22 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      github,
+      whatsUp,
+      phone,
+      email
+    },
+    problems,
+    solutions[] {
+      number,
+      title,
+      text
+    },
+    services[] {
+      title,
+      description,
+      features,
+      cta,
+      iconName
     }
   }`,
 
@@ -108,6 +198,9 @@ export const profileQueries = {
     _id,
     name,
     title,
+    subTitles,
+    description,
+    jobTitle,
     email,
     phone,
     slug,
@@ -121,7 +214,22 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      github,
+      whatsUp,
+      phone,
+      email
+    },
+    problems,
+    solutions[] {
+      number,
+      title,
+      text
+    },
+    services[] {
+      title,
+      description,
+      features,
+      cta,
+      iconName
     }
   }`,
 
@@ -142,16 +250,24 @@ export function transformProfile(profile: SanityProfile): TransformedProfile {
     id: profile._id,
     name: profile.name || "John Doe",
     title: profile.title || "Full Stack Developer",
+    subTitles: profile.subTitles,
+    description: profile.description,
+    jobTitle: profile.jobTitle,
     email: profile.email || "contact@example.com",
-    phone: profile.phone || "+1 (555) 123-4567",
+    phone: profile.phone,
     slug: slug,
     photo: getImageUrl(profile.photo) || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
     photoAlt: profile.photo?.alt || `${profile.name} Profile Photo` || "Profile Photo",
     bio: profile.bio,
     socialLinks: {
       linkedin: profile.socialLinks?.linkedin,
-      github: profile.socialLinks?.github,
+      whatsUp: profile.socialLinks?.whatsUp,
+      phone: profile.socialLinks?.phone,
+      email: profile.socialLinks?.email,
     },
+    problems: profile.problems,
+    solutions: profile.solutions,
+    services: profile.services,
   };
 }
 
@@ -215,6 +331,7 @@ export async function getProfileWithFallback(): Promise<TransformedProfile> {
     id: "fallback",
     name: "John Doe",
     title: "Full Stack Developer",
+    jobTitle: "Senior Developer",
     email: "john.doe@example.com",
     phone: "+1 (555) 123-4567",
     slug: "john-doe",
@@ -223,7 +340,47 @@ export async function getProfileWithFallback(): Promise<TransformedProfile> {
     bio: "Passionate developer with 5+ years of experience in creating innovative web solutions. I love working with modern technologies and building user-friendly applications.",
     socialLinks: {
       linkedin: "https://linkedin.com/in/johndoe",
-      github: "https://github.com/johndoe",
+      whatsUp: "https://wa.me/15551234567",
+      phone: "tel:+15551234567",
+      email: "mailto:john.doe@example.com",
     },
+    problems: [
+      "Outdated website design",
+      "Poor user experience",
+      "Slow loading times"
+    ],
+    solutions: [
+      {
+        number: "01",
+        title: "Analysis & Planning",
+        text: "We analyze your current setup and create a comprehensive development plan."
+      },
+      {
+        number: "02",
+        title: "Design & Development",
+        text: "Build modern, responsive solutions using the latest technologies."
+      },
+      {
+        number: "03",
+        title: "Testing & Launch",
+        text: "Thorough testing and smooth deployment to ensure everything works perfectly."
+      }
+    ],
+    services: [
+      {
+        title: "Web Development",
+        description: "Full-stack web applications using modern technologies",
+        features: ["React/Next.js", "Node.js", "Database Design", "API Integration"],
+        cta: "Get Started",
+        iconName: "layout-dashboard"
+      },
+      {
+        title: "Mobile Development",
+        description: "Cross-platform mobile applications",
+        features: ["React Native", "iOS/Android", "Push Notifications", "App Store Deployment"],
+        cta: "Learn More",
+        iconName: "smartphone"
+      }
+    ]
   };
 }

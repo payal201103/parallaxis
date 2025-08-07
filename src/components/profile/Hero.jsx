@@ -12,12 +12,15 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
     triggerOnce: true
   });
 
-  const subtitles = [
-    'Transforming businesses through innovative technology',
-    'Building scalable solutions for tomorrow',
-    'Turning ideas into successful products',
-    'Creating digital experiences that matter'
-  ];
+
+  const subtitles = profileData.subTitles && profileData.subTitles.length > 0
+    ? profileData.subTitles
+    : [
+      'Transforming businesses through innovative technology',
+      'Building scalable solutions for tomorrow',
+      'Turning ideas into successful products',
+      'Creating digital experiences that matter'
+    ];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -53,13 +56,13 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
   return (
     <section className="hero min-h-screen grid grid-cols-1 lg:grid-cols-2 items-center px-4 sm:px-8 lg:px-16 gap-8 lg:gap-16 relative z-10 backdrop-blur-sm py-16 md:py-0 container max-w-7xl mx-auto">
       <div className="order-1 lg:order-2">
-        <motion.div 
+        <motion.div
           className="hero-visual flex flex-col items-center space-y-8 max-h-[634px] justify-between"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          <motion.div 
+          <motion.div
             className="profile-container flex flex-col items-center gap-4 w-full"
             variants={itemVariants}
           >
@@ -74,28 +77,18 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               whileHover={{ scale: 1.02 }}
               transition={{ type: "spring", stiffness: 300, damping: 10 }}
             />
-            
-            {/* <motion.div 
-              className="hero-badge inline-block px-6 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white/80 backdrop-blur-sm"
-              variants={itemVariants}
-              whileHover={{ scale: 1.05 }}
-            >
-              Yatharth Thaker, Director
-            </motion.div> */}
-            <motion.h1 
-            className="text-4xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
-            variants={itemVariants}
-          >
-            Yatharth Thaker,
-          </motion.h1>
-            <motion.h2 
-              className="text-3xl font-semibold text-white/80 text-left"
+
+            <motion.h1
+              className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
               variants={itemVariants}
             >
-               Co-Founder
-            </motion.h2>
+              {profileData.name && profileData.jobTitle
+                ? `${profileData.name}, ${profileData.jobTitle}`
+                : 'Yatharth Thaker, Director'
+              }
+            </motion.h1>
           </motion.div>
-          
+
           <motion.div variants={itemVariants}>
             <SocialLinks socialLinks={profileData.socialLinks} />
           </motion.div>
@@ -103,20 +96,20 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
       </div>
 
       <div className="order-2 lg:order-1">
-        <motion.div 
+        <motion.div
           className="hero-content flex flex-col justify-between h-full max-h-[634px] text-center lg:text-left"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          <motion.h1 
+          <motion.h1
             className="text-4xl sm:text-5xl lg:text-6xl font-black mb-6 leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
             variants={itemVariants}
           >
-            Building Tomorrow's Digital Solutions
+            {profileData.title || 'Building Tomorrow\'s Digital Solutions'}
           </motion.h1>
-          
-          <motion.div 
+
+          <motion.div
             className="hero-subtitle text-xl sm:text-2xl text-white/70 mb-6 font-normal min-h-[2rem]"
             variants={itemVariants}
           >
@@ -132,17 +125,17 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               </motion.span>
             </AnimatePresence>
           </motion.div>
-          
-          <motion.p 
+
+          <motion.p
             className="value-proposition text-base sm:text-lg text-white/60 mb-12 leading-relaxed max-w-[500px] mx-auto lg:mx-0"
             variants={itemVariants}
           >
-            I help companies scale from idea to millions of users by building robust, 
-            scalable technology solutions. With 8+ years of experience, I've led teams 
-            that delivered products used by over 100K+ users worldwide.
+            {profileData.description ||
+              'I help companies scale from idea to millions of users by building robust, scalable technology solutions. With 8+ years of experience, I\'ve led teams that delivered products used by over 100K+ users worldwide.'
+            }
           </motion.p>
-          
-          <motion.div 
+
+          <motion.div
             className="hero-cta flex flex-col sm:flex-row gap-4 mb-12 justify-center lg:justify-start"
             variants={itemVariants}
           >
@@ -155,7 +148,7 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               <span>Start Your Project</span>
               <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </motion.a>
-            
+
             <motion.a
               href="#contact"
               className="btn-secondary bg-white/5 text-white px-8 py-4 rounded-full font-semibold border-2 border-white/30 inline-flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/50 backdrop-blur-sm group"
@@ -166,8 +159,8 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               <span>Schedule a Call</span>
             </motion.a>
           </motion.div>
-          
-          <motion.div 
+
+          <motion.div
             ref={statsRef}
             className="quick-stats flex flex-wrap gap-8 justify-center lg:justify-start"
             variants={itemVariants}
@@ -178,14 +171,14 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               </div>
               <div className="stat-label text-sm text-white/60">Users Impacted</div>
             </div>
-            
+
             <div className="stat text-center lg:text-left">
               <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
                 {statsInView && <CountUp end={50} suffix="+" duration={2} />}
               </div>
               <div className="stat-label text-sm text-white/60">Projects Delivered</div>
             </div>
-            
+
             <div className="stat text-center lg:text-left">
               <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
                 {statsInView && <CountUp end={8} suffix="+" duration={2} />}
