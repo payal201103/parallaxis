@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const DotGridLoader = ({ onComplete, companyLogo }) => {
-    const [animationStage, setAnimationStage] = useState('expanding');
+    const [animationStage, setAnimationStage] = useState('logo');
     const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
 
     useEffect(() => {
@@ -20,16 +20,16 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
 
     useEffect(() => {
         const sequence = async () => {
-            // Stage 1: Expanding from top-left (0-2s)
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            setAnimationStage('logo');
+            // Stage 1: Logo appears and dot grid expands from center (0-0.1s)
+            await new Promise(resolve => setTimeout(resolve, 300));
+            setAnimationStage('logoWithGrid');
 
-            // Stage 2: Logo appears and scales up (2-4s)
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            // Stage 2: Wait for dot grid to complete and stay visible (0.1-0.7s)
+            await new Promise(resolve => setTimeout(resolve, 1200));
             setAnimationStage('logoExpand');
 
-            // Stage 3: Logo expands to full screen and fades (4-5.5s)
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            // Stage 3: Logo expands and everything disappears (0.7-1s)
+            await new Promise(resolve => setTimeout(resolve, 800));
             onComplete();
         };
 
@@ -53,8 +53,12 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
         const { spacing, cols, rows } = gridProps;
         const dotArray = [];
 
+        const centerX = windowSize.width / 2;
+        const centerY = windowSize.height / 2;
+        
         const maxDistance = Math.sqrt(
-            Math.pow(windowSize.width, 2) + Math.pow(windowSize.height, 2)
+            Math.pow(Math.max(centerX, windowSize.width - centerX), 2) + 
+            Math.pow(Math.max(centerY, windowSize.height - centerY), 2)
         );
 
         for (let row = 0; row < rows; row++) {
@@ -62,8 +66,11 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
                 const x = col * spacing;
                 const y = row * spacing;
                 
-                const distance = Math.sqrt(x * x + y * y);
-                const delay = (distance / maxDistance) * 1.6;
+                const distance = Math.sqrt(
+                    Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2)
+                );
+                
+                const delay = (distance / maxDistance) * 1;
 
                 dotArray.push({
                     id: `${row}-${col}`,
@@ -79,18 +86,22 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
     }, [gridProps, windowSize.width, windowSize.height]);
 
     const containerVariants = {
-        expanding: {
+        logo: {
             opacity: 1,
             transition: { duration: 0.1 }
         },
-        logo: {
+        logoWithGrid: {
             opacity: 1,
-            transition: { duration: 0.2 }
+            transition: { duration: 0.8 }
         },
         logoExpand: {
+            opacity: 1,
+            transition: { duration: 0.4 }
+        },
+        fadeOut: {
             opacity: 0,
             transition: {
-                duration: 1.5,
+                duration: 0.8,
                 ease: "easeInOut"
             }
         }
@@ -107,15 +118,23 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
             transition: {
                 duration: 0.3,
                 delay,
-                ease: "easeOut"
+                ease: [0.25, 0.46, 0.45, 0.94]
             }
         }),
-        logo: {
-            scale: 0,
+        visible: {
+            scale: 1,
+            opacity: 0.6,
+            transition: {
+                duration: 0.15,
+                ease: "easeInOut"
+            }
+        },
+        fadeOut: {
+            scale: 1,
             opacity: 0,
             transition: {
-                duration: 0.25,
-                ease: "easeInOut"
+                duration: 0.5,
+                ease: [0.25, 0.46, 0.45, 0.94]
             }
         }
     };
@@ -123,22 +142,21 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
     const logoVariants = {
         hidden: {
             opacity: 0,
-            scale: 0.5,
+            scale: 0.8,
         },
         visible: {
             opacity: 1,
             scale: 1,
             transition: {
-                duration: 0.6,
-                ease: [0.25, 0.46, 0.45, 0.94],
-                delay: 0.2
+                duration: 0.3,
+                ease: [0.25, 0.46, 0.45, 0.94]
             }
         },
         expand: {
             opacity: 0,
             scale: 8,
             transition: {
-                duration: 1.5,
+                duration: 0.5,
                 ease: [0.25, 0.46, 0.45, 0.94]
             }
         }
@@ -146,11 +164,10 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
 
     const getCurrentDotAnimation = useCallback(() => {
         switch (animationStage) {
-            case 'expanding':
+            case 'logoWithGrid':
                 return 'expanding';
-            case 'logo':
             case 'logoExpand':
-                return 'logo';
+                return 'fadeOut'; // Fade out dots when logo scales up
             default:
                 return 'hidden';
         }
@@ -167,9 +184,14 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
             <motion.div
                 className="fixed inset-0 bg-black z-50 overflow-hidden"
                 variants={containerVariants}
-                initial="expanding"
+                initial="logo"
                 animate={animationStage}
                 exit="fadeOut"
+                onAnimationComplete={(definition) => {
+                    if (definition === 'fadeOut') {
+                        onComplete();
+                    }
+                }}
             >
                 <div 
                     className="absolute inset-0 will-change-transform" 
@@ -195,13 +217,12 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
                     ))}
                 </div>
 
-                {/* Logo container */}
                 <div className="absolute inset-0 flex items-center justify-center">
                     <motion.div
                         variants={logoVariants}
                         initial="hidden"
                         animate={
-                            animationStage === 'logo' 
+                            animationStage === 'logo' || animationStage === 'logoWithGrid'
                                 ? 'visible' 
                                 : animationStage === 'logoExpand' 
                                     ? 'expand' 
@@ -211,7 +232,7 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
                         style={{ transform: 'translateZ(0)' }}
                     >
                         <div className="relative">
-                            {animationStage === 'logo' && (
+                            {(animationStage === 'logo' || animationStage === 'logoWithGrid') && (
                                 <motion.div
                                     className="absolute inset-0 rounded-2xl will-change-transform"
                                     style={{
@@ -263,7 +284,7 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
                             opacity: animationStage === 'logoExpand' ? 0 : 1, 
                             y: 0 
                         }}
-                        transition={{ delay: 0.2 }}
+                        transition={{ delay: 0.05 }}
                         style={{ willChange: 'transform, opacity' }}
                     >
                         {[0, 1, 2].map((i) => (
@@ -275,9 +296,9 @@ export const DotGridLoader = ({ onComplete, companyLogo }) => {
                                     opacity: [0.4, 1, 0.4],
                                 }}
                                 transition={{
-                                    duration: 1,
+                                    duration: 0.8,
                                     repeat: Infinity,
-                                    delay: i * 0.2,
+                                    delay: i * 0.15,
                                     ease: "easeInOut"
                                 }}
                                 style={{ willChange: 'transform, opacity' }}

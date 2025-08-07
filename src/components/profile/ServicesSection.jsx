@@ -97,7 +97,7 @@ export const ServicesSection = () => {
           {services.map((service, index) => (
             <motion.div
               key={index}
-              className="service-card bg-white/[0.02] border border-white/10 rounded-3xl p-8 lg:p-10 relative overflow-hidden backdrop-blur-sm group hover:bg-white/[0.05] hover:border-white/20 transition-all duration-100"
+              className="service-card bg-white/[0.02] border border-white/10 rounded-3xl p-8 lg:p-10 relative overflow-hidden backdrop-blur-sm group hover:bg-white/[0.05] hover:border-white/20 transition-all duration-100 h-full flex flex-col"
               variants={cardVariants}
               whileHover={{ 
                 y: -8,
@@ -128,39 +128,42 @@ export const ServicesSection = () => {
                   {service.title}
                 </h3>
               </div>
-              
-              <p className="service-description text-white/70 mb-6 leading-relaxed">
-                {service.description}
-              </p>
-              
-              <ul className="service-features space-y-3 mb-8">
-                {service.features.map((feature, featureIndex) => (
-                  <motion.li
-                    key={featureIndex}
-                    className="flex items-center gap-3 text-white/60 text-sm"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
-                    transition={{ 
-                      delay: index * 0.2 + featureIndex * 0.1,
-                      duration: 0.3
-                    }}
+              <div className='flex flex-col justify-between flex-1'>
+                <div>
+                  <p className="service-description text-white/70 mb-6 leading-relaxed">
+                    {service.description}
+                  </p>
+                  
+                  <ul className="service-features space-y-3 mb-8">
+                    {service.features.map((feature, featureIndex) => (
+                      <motion.li
+                        key={featureIndex}
+                        className="flex items-center gap-3 text-white/60 text-sm"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
+                        transition={{ 
+                          delay: index * 0.2 + featureIndex * 0.1,
+                          duration: 0.3
+                        }}
+                      >
+                        <Check className="w-4 h-4 text-white/40 flex-shrink-0" />
+                        <span>{feature}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </div>
+                
+                <div className="service-cta mt-auto">
+                  <motion.a
+                    href="#contact"
+                    className="btn-secondary bg-white/5 text-white px-6 py-3 rounded-full font-semibold border border-white/20 inline-flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/40 backdrop-blur-sm group w-full"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    <Check className="w-4 h-4 text-white/40 flex-shrink-0" />
-                    <span>{feature}</span>
-                  </motion.li>
-                ))}
-              </ul>
-              
-              <div className="service-cta">
-                <motion.a
-                  href="#contact"
-                  className="btn-secondary bg-white/5 text-white px-6 py-3 rounded-full font-semibold border border-white/20 inline-flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/40 backdrop-blur-sm group w-full"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span>{service.cta}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </motion.a>
+                    <span>{service.cta}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </motion.a>
+                </div>
               </div>
             </motion.div>
           ))}

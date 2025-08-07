@@ -5,7 +5,6 @@ import { BackgroundElements } from './BackgroundElements';
 import { ProfileHero } from './Hero';
 import { ProblemSolutionSection } from './PSSection';
 import { ServicesSection } from './ServicesSection';
-import { TestimonialsSection } from './Testimonials';
 import { FinalCTASection } from './CTA';
 
 export const Profile = (props) => {
@@ -51,7 +50,6 @@ export const Profile = (props) => {
               <ProfileHero profileData={profileData} photoAlt={photoAlt} />
               <ProblemSolutionSection />
               <ServicesSection />
-              <TestimonialsSection />
               <FinalCTASection email={profileData.email} />
             </main>
           </div>

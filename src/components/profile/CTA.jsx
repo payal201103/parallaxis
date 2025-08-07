@@ -37,7 +37,7 @@ export const FinalCTASection = ({ email }) => {
   return (
     <motion.section 
       ref={ref}
-      className="scroll-section final-cta bg-black/50 text-center py-24 lg:py-32 backdrop-blur-sm relative overflow-hidden"
+      className="scroll-section final-cta bg-black text-center py-24 lg:py-32 backdrop-blur-sm relative overflow-hidden"
       id="contact"
       initial="hidden"
       animate={inView ? "visible" : "hidden"}
@@ -136,21 +136,6 @@ export const FinalCTASection = ({ email }) => {
           No commitment required • Free consultation • Response within 24 hours
         </motion.p>
       </div>
-      
-      <motion.div
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 0.5 }}
-      >
-        <div className="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center">
-          <motion.div
-            className="w-1 h-3 bg-white/40 rounded-full mt-2"
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-        </div>
-      </motion.div>
     </motion.section>
   );
 };

@@ -83,11 +83,17 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               Yatharth Thaker, Director
             </motion.div> */}
             <motion.h1 
-            className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+            className="text-4xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
             variants={itemVariants}
           >
-            Yatharth Thaker, Director
+            Yatharth Thaker,
           </motion.h1>
+            <motion.h2 
+              className="text-3xl font-semibold text-white/80 text-left"
+              variants={itemVariants}
+            >
+               Co-Founder
+            </motion.h2>
           </motion.div>
           
           <motion.div variants={itemVariants}>
