@@ -28,7 +28,7 @@ export const Profile = (props) => {
       github: props.socialLinks?.github || '#',
       twitter: props.socialLinks?.twitter || '#',
       website: props.socialLinks?.website || '#',
-      whatsUp: props.socialLinks?.whatsUp || '#',
+      whatsapp: props.socialLinks?.whatsapp || '#',
       phone: props.socialLinks?.phone || '#',
       email: props.socialLinks?.email || '#',
     },

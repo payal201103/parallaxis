@@ -23,7 +23,7 @@ export interface SanityProfile {
   bio?: string;
   socialLinks?: {
     linkedin?: string;
-    whatsUp?: string;
+    whatsapp?: string;
     phone?: string;
     email?: string;
   };
@@ -57,7 +57,7 @@ export interface TransformedProfile {
   bio?: string;
   socialLinks: {
     linkedin?: string;
-    whatsUp?: string;
+    whatsapp?: string;
     phone?: string;
     email?: string;
   };
@@ -97,7 +97,7 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      whatsUp,
+      whatsapp,
       phone,
       email
     },
@@ -136,7 +136,7 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      whatsUp,
+      whatsapp,
       phone,
       email
     },
@@ -175,7 +175,7 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      whatsUp,
+      whatsapp,
       phone,
       email
     },
@@ -214,7 +214,7 @@ export const profileQueries = {
     bio,
     socialLinks {
       linkedin,
-      whatsUp,
+      whatsapp,
       phone,
       email
     },
@@ -261,7 +261,7 @@ export function transformProfile(profile: SanityProfile): TransformedProfile {
     bio: profile.bio,
     socialLinks: {
       linkedin: profile.socialLinks?.linkedin,
-      whatsUp: profile.socialLinks?.whatsUp,
+      whatsapp  : profile.socialLinks?.whatsapp,
       phone: profile.socialLinks?.phone,
       email: profile.socialLinks?.email,
     },
@@ -340,7 +340,7 @@ export async function getProfileWithFallback(): Promise<TransformedProfile> {
     bio: "Passionate developer with 5+ years of experience in creating innovative web solutions. I love working with modern technologies and building user-friendly applications.",
     socialLinks: {
       linkedin: "https://linkedin.com/in/johndoe",
-      whatsUp: "https://wa.me/15551234567",
+      whatsapp: "https://wa.me/15551234567",
       phone: "tel:+15551234567",
       email: "mailto:john.doe@example.com",
     },
