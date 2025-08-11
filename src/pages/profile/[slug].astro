@@ -1,0 +1,73 @@
+---
+// src/pages/profile/[slug].astro
+import type { GetStaticPaths } from "astro";
+import { fetchAllProfiles, fetchProfileBySlug, getProfileWithFallback } from "@/lib/profile";
+import Profile from "@/components/infopages/Profile.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	try {
+		const profiles = await fetchAllProfiles();
+
+		return profiles.map((profile) => ({
+			params: { slug: profile.slug },
+			props: { profileData: profile },
+		}));
+	} catch (error) {
+		console.error("Error generating static paths:", error);
+		return [
+			{
+				params: { slug: "john-doe" },
+				props: { profileData: await getProfileWithFallback() },
+			},
+		];
+	}
+};
+
+type Params = {
+	slug: string;
+};
+
+const { slug } = Astro.params as Params;
+type ProfileData = {
+	id: string;
+	name: string;
+	title: string;
+	email: string;
+	phone: string;
+	photo: string;
+	bio: string;
+	socialLinks: Record<string, string>;
+	slug: string;
+};
+
+const { profileData } = Astro.props as { profileData: ProfileData };
+
+let finalProfileData = profileData;
+if (!finalProfileData || finalProfileData.slug !== slug) {
+	finalProfileData = {
+		...((await fetchProfileBySlug(slug)) ?? (await getProfileWithFallback())),
+		bio: (await fetchProfileBySlug(slug))?.bio || (await getProfileWithFallback()).bio || "", 
+	} as ProfileData;
+	if (!finalProfileData) {
+		const fallbackProfile = await getProfileWithFallback();
+		finalProfileData = {
+			...fallbackProfile,
+			bio: fallbackProfile.bio || "",
+		} as ProfileData;
+	}
+}
+---
+
+<BaseLayout>
+	<Profile
+		profileId={finalProfileData.id}
+		name={finalProfileData.name}
+		title={finalProfileData.title}
+		email={finalProfileData.email}
+		phone={finalProfileData.phone}
+		photo={finalProfileData.photo}
+		bio={finalProfileData.bio}
+		socialLinks={finalProfileData.socialLinks}
+	/>
+</BaseLayout>
