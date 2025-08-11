@@ -1,1 +1,1 @@
-Some changed
+Updated the profile page
