@@ -6,12 +6,12 @@ import { SocialLinks } from './SocialLinks';
 import { ArrowUpRight, Phone } from 'lucide-react';
 
 export const ProfileHero = ({ profileData, photoAlt }) => {
+
   const [currentSubtitle, setCurrentSubtitle] = useState(0);
   const { ref: statsRef, inView: statsInView } = useInView({
     threshold: 0.3,
     triggerOnce: true
   });
-
 
   const subtitles = profileData.subTitles && profileData.subTitles.length > 0
     ? profileData.subTitles
@@ -78,15 +78,25 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               transition={{ type: "spring", stiffness: 300, damping: 10 }}
             />
 
-            <motion.h1
-              className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+            <motion.div
+              className="profile-name text-center"
               variants={itemVariants}
             >
-              {profileData.name && profileData.jobTitle
-                ? `${profileData.name}, ${profileData.jobTitle}`
-                : 'Yatharth Thaker, Director'
-              }
-            </motion.h1>
+              <motion.h1
+                className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+                variants={itemVariants}
+              >
+                {profileData.name && profileData.jobTitle
+                  ? `${profileData.name},`
+                  : 'Yatharth Thaker,'
+                }
+              </motion.h1>
+              <motion.h2
+                className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+                variants={itemVariants}>
+                {profileData.jobTitle || 'Director'}
+              </motion.h2>
+            </motion.div>
           </motion.div>
 
           <motion.div variants={itemVariants}>
@@ -145,7 +155,7 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              <span>Start Your Project</span>
+              <span>Save Content</span>
               <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </motion.a>
 
@@ -160,32 +170,30 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
             </motion.a>
           </motion.div>
 
-          <motion.div
-            ref={statsRef}
-            className="quick-stats flex flex-wrap gap-8 justify-center lg:justify-start"
-            variants={itemVariants}
-          >
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={100} suffix="K+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Users Impacted</div>
-            </div>
-
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={50} suffix="+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Projects Delivered</div>
-            </div>
-
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={8} suffix="+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Years Experience</div>
-            </div>
-          </motion.div>
+          {/* Fixed Stats Section - Changed `stats.label` to `stat.label` */}
+          {profileData.stats && profileData.stats.length > 0 && (
+            <motion.div
+              ref={statsRef}
+              className="quick-stats flex flex-wrap gap-8 justify-center lg:justify-start"
+              variants={itemVariants}
+            >
+              {profileData.stats.map((stat, index) => (
+                <div key={index} className="stat text-center lg:text-left">
+                  <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
+                    {statsInView && (
+                      <CountUp
+                        end={stat.number || 0}
+                        suffix={stat.suffix || ""}
+                        duration={2}
+                        delay={index * 0.2}
+                      />
+                    )}
+                  </div>
+                  <div className="stat-label text-sm text-white/60">{stat.label}</div>
+                </div>
+              ))}
+            </motion.div>
+          )}
         </motion.div>
       </div>
     </section>

@@ -26,6 +26,7 @@ export interface SanityProfile {
     whatsapp?: string;
     phone?: string;
     email?: string;
+    calendy?: string;
   };
   problems?: string[];
   solutions?: Array<{
@@ -39,6 +40,11 @@ export interface SanityProfile {
     features?: string[];
     cta?: string;
     iconName?: string;
+  }>;
+  stats?: Array<{
+    number: number;
+    suffix?: string;
+    label: string;
   }>;
 }
 
@@ -60,6 +66,7 @@ export interface TransformedProfile {
     whatsapp?: string;
     phone?: string;
     email?: string;
+    calendy?: string;
   };
   problems?: string[];
   solutions?: Array<{
@@ -73,6 +80,11 @@ export interface TransformedProfile {
     features?: string[];
     cta?: string;
     iconName?: string;
+  }>;
+  stats?: Array<{
+    number: number;
+    suffix?: string;
+    label: string;
   }>;
 }
 
@@ -99,7 +111,8 @@ export const profileQueries = {
       linkedin,
       whatsapp,
       phone,
-      email
+      email,
+      calendy
     },
     problems,
     solutions[] {
@@ -113,6 +126,11 @@ export const profileQueries = {
       features,
       cta,
       iconName
+    },
+    stats[] {
+      number,
+      suffix,
+      label
     }
   }`,
 
@@ -138,7 +156,8 @@ export const profileQueries = {
       linkedin,
       whatsapp,
       phone,
-      email
+      email,
+      calendy
     },
     problems,
     solutions[] {
@@ -152,6 +171,11 @@ export const profileQueries = {
       features,
       cta,
       iconName
+    },
+    stats[] {
+      number,
+      suffix,
+      label
     }
   }`,
 
@@ -177,7 +201,8 @@ export const profileQueries = {
       linkedin,
       whatsapp,
       phone,
-      email
+      email,
+      calendy
     },
     problems,
     solutions[] {
@@ -191,6 +216,11 @@ export const profileQueries = {
       features,
       cta,
       iconName
+    },
+    stats[] {
+      number,
+      suffix,
+      label
     }
   }`,
 
@@ -216,7 +246,8 @@ export const profileQueries = {
       linkedin,
       whatsapp,
       phone,
-      email
+      email,
+      calendy
     },
     problems,
     solutions[] {
@@ -230,6 +261,11 @@ export const profileQueries = {
       features,
       cta,
       iconName
+    },
+    stats[] {
+      number,
+      suffix,
+      label
     }
   }`,
 
@@ -261,13 +297,15 @@ export function transformProfile(profile: SanityProfile): TransformedProfile {
     bio: profile.bio,
     socialLinks: {
       linkedin: profile.socialLinks?.linkedin,
-      whatsapp  : profile.socialLinks?.whatsapp,
+      whatsapp: profile.socialLinks?.whatsapp,
       phone: profile.socialLinks?.phone,
       email: profile.socialLinks?.email,
+      calendy: profile.socialLinks?.calendy,
     },
     problems: profile.problems,
     solutions: profile.solutions,
     services: profile.services,
+    stats: profile.stats,
   };
 }
 
@@ -343,6 +381,7 @@ export async function getProfileWithFallback(): Promise<TransformedProfile> {
       whatsapp: "https://wa.me/15551234567",
       phone: "tel:+15551234567",
       email: "mailto:john.doe@example.com",
+      calendy: "https://calendly.com/johndoe"
     },
     problems: [
       "Outdated website design",
@@ -380,6 +419,28 @@ export async function getProfileWithFallback(): Promise<TransformedProfile> {
         features: ["React Native", "iOS/Android", "Push Notifications", "App Store Deployment"],
         cta: "Learn More",
         iconName: "smartphone"
+      }
+    ],
+    stats: [
+      {
+        number: 100,
+        suffix: "K+",
+        label: "Users Impacted"
+      },
+      {
+        number: 50,
+        suffix: "+",
+        label: "Projects Delivered"
+      },
+      {
+        number: 8,
+        suffix: "+",
+        label: "Years Experience"
+      },
+      {
+        number: 95,
+        suffix: "%",
+        label: "Client Satisfaction"
       }
     ]
   };
