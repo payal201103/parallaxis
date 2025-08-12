@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Linkedin, MessageSquareShare, PhoneCall, Mail } from 'lucide-react';
 
-export const SocialLinks = ({ socialLinks = { linkedin: '#', github: '#', twitter: '#', website: '#' } }) => {
+export const SocialLinks = ({ socialLinks }) => {
   const socialItems = [
     {
       name: 'LinkedIn',

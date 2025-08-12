@@ -125,10 +125,6 @@ export const ProblemSolutionSection = ({ profileData }) => {
           <motion.div
             className="solution-visual bg-white/[0.02] border border-white/10 rounded-3xl p-8 lg:p-12 text-center backdrop-blur-sm"
             variants={stepVariants}
-            whileHover={{
-              scale: 1.02,
-              transition: { type: "spring", stiffness: 300, damping: 10 }
-            }}
           >
             <motion.h4
               className="text-white mb-8 text-xl sm:text-2xl font-semibold"

@@ -1,8 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import { getLangFromUrl,
-	 useTranslations, useTranslatedPath } from "@i18n/utils";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -43,7 +42,7 @@ const { pathname } = Astro.url;
 	<a href={translatePath("/")} aria-label="Home" class="logo fixed left-0 top-0 z-50 flex h-[4.5rem] items-center md:h-[5.9rem]">
 		<div class="flex items-center">
 			<Image class="rounded-md object-cover lg:rounded-lg" src={"/logo.svg"} height={35} width={35} alt={"dark_logo"} />
-			<span class="pl-2 font-bold leading-4">Parallaxis <br /> Innovations</span>
+			<span class="pl-2 font-bold leading-4 text-zinc-400 hover:text-white focus:text-white">Parallaxis <br /> Innovations</span>
 		</div>
 	</a>
 
@@ -127,6 +126,10 @@ const { pathname } = Astro.url;
 	.navigation,
 	.logo {
 		padding: 1rem var(--base-padding-x);
+	}
+
+	.logo .logo-text {
+		mix-blend-mode: difference;
 	}
 	@media (min-width: 768px) {
 		.navigation,

@@ -6,12 +6,12 @@ import { SocialLinks } from './SocialLinks';
 import { ArrowUpRight, Phone } from 'lucide-react';
 
 export const ProfileHero = ({ profileData, photoAlt }) => {
+
   const [currentSubtitle, setCurrentSubtitle] = useState(0);
   const { ref: statsRef, inView: statsInView } = useInView({
     threshold: 0.3,
     triggerOnce: true
   });
-
 
   const subtitles = profileData.subTitles && profileData.subTitles.length > 0
     ? profileData.subTitles
@@ -28,6 +28,130 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
     }, 4000);
     return () => clearInterval(interval);
   }, [subtitles.length]);
+
+
+  const generateVCF = () => {
+    const getSafeString = (value) => {
+      if (!value) return '';
+      if (typeof value === 'string') return value;
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    };
+
+    const getSocialUrls = () => {
+      if (!profileData.socialLinks) return [];
+
+      const socialUrls = [];
+
+      if (profileData.socialLinks.phone && profileData.socialLinks.phone !== '#') {
+        socialUrls.push({
+          type: 'PHONE',
+          url: profileData.socialLinks.phone
+            ? profileData.socialLinks.phone
+            : `${profileData.socialLinks.phone}`
+        })
+      }
+
+      if (profileData.socialLinks.email && profileData.socialLinks.email !== '#') {
+        socialUrls.push({
+          type: 'EMAIL',
+          url: profileData.socialLinks.email
+            ? profileData.socialLinks.email
+            : `${profileData.socialLinks.email}`
+        })
+      }
+      if (profileData.socialLinks.linkedin && profileData.socialLinks.linkedin !== '#') {
+        socialUrls.push({
+          type: 'LINKEDIN',
+          url: profileData.socialLinks.linkedin.startsWith('http')
+            ? profileData.socialLinks.linkedin
+            : `${profileData.socialLinks.linkedin}`
+        });
+      }
+
+      if (profileData.socialLinks.whatsapp && profileData.socialLinks.whatsapp !== '#') {
+        socialUrls.push({
+          type: 'WHATSAPP',
+          url: `${profileData.socialLinks.whatsapp.replace(/\D/g, '')}`
+        });
+      }
+
+      if (profileData.socialLinks.calendy && profileData.socialLinks.calendy !== '') {
+        socialUrls.push({
+          type: 'CALENDLY',
+          url: profileData.socialLinks.calendy.startsWith('http')
+            ? profileData.socialLinks.calendy
+            : `${profileData.socialLinks.calendy}`
+        });
+      }
+
+      return socialUrls;
+    };
+
+    const socialUrls = getSocialUrls();
+
+    // Build VCard data array
+    const vCardLines = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${getSafeString(profileData.name) || 'Yatharth Thaker'}`,
+      profileData.name ? `N:${getSafeString(profileData.name).split(' ').reverse().join(';')}` : 'N:Thaker;Yatharth',
+      `TITLE:${getSafeString(profileData.jobTitle) || 'Director'}`,
+    ];
+
+    if (profileData.company) {
+      vCardLines.push(`ORG:${getSafeString(profileData.company)}`);
+    }
+
+    if (profileData.website) {
+      vCardLines.push(`URL;TYPE=WORK:${getSafeString(profileData.website)}`);
+    }
+
+    socialUrls.forEach((social) => {
+      vCardLines.push(`URL;TYPE=${social.type}:${social.url}`);
+    });
+
+    if (profileData.address) {
+      vCardLines.push(`ADR;TYPE=WORK:;;${getSafeString(profileData.address)};;;;`);
+    }
+
+    if (profileData.description) {
+      vCardLines.push(`NOTE:${getSafeString(profileData.description)}`);
+    } else if (profileData.bio) {
+      vCardLines.push(`NOTE:${getSafeString(profileData.bio)}`);
+    }
+
+    if (profileData.photo && !profileData.photo.includes('placeholder')) {
+      vCardLines.push(`PHOTO;VALUE=URI:${getSafeString(profileData.photo)}`);
+    }
+
+    if (profileData.title && profileData.title !== profileData.jobTitle) {
+      vCardLines.push(`X-HERO-TITLE:${getSafeString(profileData.title)}`);
+    }
+
+    if (profileData.stats && profileData.stats.length > 0) {
+      profileData.stats.forEach((stat, index) => {
+        if (stat.number && stat.label) {
+          vCardLines.push(`X-STAT-${index + 1}:${stat.number}${stat.suffix || ''} ${stat.label}`);
+        }
+      });
+    }
+
+    vCardLines.push('END:VCARD');
+
+    const vCardData = vCardLines.join('\n');
+    console.log('Generated VCard:', vCardData);
+
+    const blob = new Blob([vCardData], { type: 'text/vcard;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${(getSafeString(profileData.name) || 'contact').replace(/\s+/g, '_')}.vcf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -78,15 +202,25 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
               transition={{ type: "spring", stiffness: 300, damping: 10 }}
             />
 
-            <motion.h1
-              className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+            <motion.div
+              className="profile-name text-center"
               variants={itemVariants}
             >
-              {profileData.name && profileData.jobTitle
-                ? `${profileData.name}, ${profileData.jobTitle}`
-                : 'Yatharth Thaker, Director'
-              }
-            </motion.h1>
+              <motion.h1
+                className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+                variants={itemVariants}
+              >
+                {profileData.name && profileData.jobTitle
+                  ? `${profileData.name},`
+                  : 'Yatharth Thaker,'
+                }
+              </motion.h1>
+              <motion.h2
+                className="text-2xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
+                variants={itemVariants}>
+                {profileData.jobTitle || 'Director'}
+              </motion.h2>
+            </motion.div>
           </motion.div>
 
           <motion.div variants={itemVariants}>
@@ -139,15 +273,15 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
             className="hero-cta flex flex-col sm:flex-row gap-4 mb-12 justify-center lg:justify-start"
             variants={itemVariants}
           >
-            <motion.a
-              href="#services"
+            <motion.button
+              onClick={generateVCF}
               className="btn-primary bg-white text-black px-8 py-4 rounded-full font-semibold inline-flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/90 backdrop-blur-sm group"
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              <span>Start Your Project</span>
+              <span>Save Contact</span>
               <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </motion.a>
+            </motion.button>
 
             <motion.a
               href="#contact"
@@ -160,32 +294,30 @@ export const ProfileHero = ({ profileData, photoAlt }) => {
             </motion.a>
           </motion.div>
 
-          <motion.div
-            ref={statsRef}
-            className="quick-stats flex flex-wrap gap-8 justify-center lg:justify-start"
-            variants={itemVariants}
-          >
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={100} suffix="K+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Users Impacted</div>
-            </div>
-
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={50} suffix="+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Projects Delivered</div>
-            </div>
-
-            <div className="stat text-center lg:text-left">
-              <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
-                {statsInView && <CountUp end={8} suffix="+" duration={2} />}
-              </div>
-              <div className="stat-label text-sm text-white/60">Years Experience</div>
-            </div>
-          </motion.div>
+          {/* Fixed Stats Section - Changed `stats.label` to `stat.label` */}
+          {profileData.stats && profileData.stats.length > 0 && (
+            <motion.div
+              ref={statsRef}
+              className="quick-stats flex flex-wrap gap-8 justify-center lg:justify-start"
+              variants={itemVariants}
+            >
+              {profileData.stats.map((stat, index) => (
+                <div key={index} className="stat text-center lg:text-left">
+                  <div className="stat-number text-2xl sm:text-3xl font-bold text-white mb-1">
+                    {statsInView && (
+                      <CountUp
+                        end={stat.number || 0}
+                        suffix={stat.suffix || ""}
+                        duration={2}
+                        delay={index * 0.2}
+                      />
+                    )}
+                  </div>
+                  <div className="stat-label text-sm text-white/60">{stat.label}</div>
+                </div>
+              ))}
+            </motion.div>
+          )}
         </motion.div>
       </div>
     </section>

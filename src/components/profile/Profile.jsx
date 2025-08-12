@@ -23,14 +23,13 @@ export const Profile = (props) => {
     problems: props.problems || [],
     solutions: props.solutions || [],
     services: props.services || [],
+    stats: props.stats || [], 
     socialLinks: {
       linkedin: props.socialLinks?.linkedin || '#',
-      github: props.socialLinks?.github || '#',
-      twitter: props.socialLinks?.twitter || '#',
-      website: props.socialLinks?.website || '#',
-      whatsapp: props.socialLinks?.whatsapp || '#',
+      whatsapp: props.socialLinks?.whatsapp || '8320508269',
       phone: props.socialLinks?.phone || '#',
       email: props.socialLinks?.email || '#',
+      calendy: props.socialLinks?.calendy || '', 
     },
   };
 
@@ -51,15 +50,17 @@ export const Profile = (props) => {
           />
         ) : (
           <div key="content" className="relative z-10">
-            {/* <BackgroundElements /> */}
-
+          
             <div className="scroll-progress fixed top-0 left-0 w-full h-0.5 bg-gradient-to-r from-white/50 to-white/80 z-50 origin-left scale-x-0 transition-transform duration-100" />
 
             <main className="relative z-10">
               <ProfileHero profileData={profileData} photoAlt={photoAlt} />
               <ProblemSolutionSection profileData={profileData} />
               <ServicesSection profileData={profileData} />
-              <FinalCTASection email={profileData.email} />
+              <FinalCTASection
+                email={profileData.email}
+                calendlyUrl={profileData.socialLinks.calendy}
+              />
             </main>
           </div>
         )}
