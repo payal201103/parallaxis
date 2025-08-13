@@ -75,7 +75,7 @@ export const ProblemSolutionSection = ({ profileData }) => {
           className="section-title text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
           variants={stepVariants}
         >
-          The Challenge Most Startups Face
+          The Real Challenge for Most Startups
         </motion.h2>
 
         <div className="problem-grid grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -83,12 +83,17 @@ export const ProblemSolutionSection = ({ profileData }) => {
             className="problem-content flex flex-col justify-between h-full"
             variants={containerVariants}
           >
-            <motion.h3
+            {/* <motion.h3
               className="text-2xl sm:text-3xl text-white mb-8"
               variants={stepVariants}
             >
-              95% of startups fail due to:
-            </motion.h3>
+              The Real Challenge for Most Startups
+            </motion.h3> */}
+            <motion.h2
+              className="text-lg sm:text-xl text-white mb-8"
+            >
+              Many promising ideas fail - not because the market rejects them, but because teams struggle to work as one.
+            </motion.h2>
 
             <motion.ul
               className="problem-list space-y-4 mb-8"
