@@ -4,6 +4,7 @@ import type { GetStaticPaths } from "astro";
 import { fetchAllProfiles, fetchProfileBySlug, getProfileWithFallback } from "@/lib/profile";
 import Profile from "@/components/infopages/Profile.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { AstroSeoProps } from "@astrolib/seo";
 
 export const getStaticPaths: GetStaticPaths = async () => {
 	try {
@@ -33,12 +34,24 @@ type ProfileData = {
 	id: string;
 	name: string;
 	title: string;
+	jobTitle?: string;
+	description?: string;
 	email: string;
 	phone: string;
 	photo: string;
 	bio: string;
 	socialLinks: Record<string, string>;
 	slug: string;
+	services?: Array<{
+		title: string;
+		description: string;
+		features?: string[];
+	}>;
+	stats?: Array<{
+		number: number;
+		suffix?: string;
+		label: string;
+	}>;
 };
 
 const { profileData } = Astro.props as { profileData: ProfileData };
@@ -57,9 +70,291 @@ if (!finalProfileData || finalProfileData.slug !== slug) {
 		} as ProfileData;
 	}
 }
+
+const siteUrl = "https://parallaxis.in";
+const profileUrl = `${siteUrl}/profile/${slug}`;
+const profileTitle = `${finalProfileData.name} - ${finalProfileData.jobTitle || finalProfileData.title} | Parallaxis Innovations`;
+const profileDescription = finalProfileData.bio || finalProfileData.description || `Meet ${finalProfileData.name}, ${finalProfileData.jobTitle || finalProfileData.title} at Parallaxis Innovations. Expert in digital solutions and innovative technology development.`;
+
+const seo: AstroSeoProps = {
+	title: profileTitle,
+	description: profileDescription,
+	canonical: profileUrl,
+	openGraph: {
+		url: profileUrl,
+		type: "profile",
+		title: profileTitle,
+		description: profileDescription,
+		images: [
+			{
+				url: finalProfileData.photo,
+				width: 1200,
+				height: 630,
+				alt: `${finalProfileData.name} - Profile Photo`,
+			},
+		],
+		profile: {
+			firstName: finalProfileData.name.split(' ')[0],
+			lastName: finalProfileData.name.split(' ').slice(1).join(' '),
+			username: finalProfileData.slug,
+		},
+		site_name: "Parallaxis Innovations",
+	},
+	twitter: {
+		card: "summary_large_image",
+		site: "@parallaxis",
+		handle: "@parallaxis",
+		title: profileTitle,
+		description: profileDescription,
+		image: finalProfileData.photo,
+		imageAlt: `${finalProfileData.name} - Profile Photo`,
+	},
+	additionalMetaTags: [
+		{
+			name: "author",
+			content: finalProfileData.name,
+		},
+		{
+			name: "robots",
+			content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+		},
+		{
+			name: "googlebot",
+			content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+		},
+		{
+			property: "profile:first_name",
+			content: finalProfileData.name.split(' ')[0],
+		},
+		{
+			property: "profile:last_name", 
+			content: finalProfileData.name.split(' ').slice(1).join(' '),
+		},
+		{
+			property: "profile:username",
+			content: finalProfileData.slug,
+		},
+		{
+			name: "theme-color",
+			content: "#000000",
+		},
+	],
+};
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@graph": [
+		// Person Schema - Main Profile
+		{
+			"@type": "Person",
+			"@id": `${profileUrl}#person`,
+			"name": finalProfileData.name,
+			"alternateName": [finalProfileData.name, finalProfileData.slug.replace('-', ' ')],
+			"description": profileDescription,
+			"jobTitle": finalProfileData.jobTitle || finalProfileData.title,
+			"worksFor": {
+				"@type": "Organization",
+				"@id": `${siteUrl}#organization`,
+				"name": "Parallaxis Innovations",
+				"url": siteUrl,
+				"logo": `${siteUrl}/logo.svg`,
+				"sameAs": [
+					"https://linkedin.com/company/parallaxis-innovations",
+					"https://github.com/parallaxis-innovations"
+				]
+			},
+			"url": profileUrl,
+			"image": {
+				"@type": "ImageObject",
+				"@id": `${finalProfileData.photo}#image`,
+				"url": finalProfileData.photo,
+				"contentUrl": finalProfileData.photo,
+				"width": 400,
+				"height": 400,
+				"caption": `${finalProfileData.name} - Profile Photo`
+			},
+			"email": finalProfileData.email,
+			"telephone": finalProfileData.phone,
+			"sameAs": Object.values(finalProfileData.socialLinks).filter(link => link && link !== '#' && link !== ''),
+			"knowsAbout": [
+				"Web Development",
+				"Mobile App Development", 
+				"Full Stack Development",
+				"Digital Solutions",
+				"Software Architecture",
+				"User Experience Design",
+				"Technology Consulting"
+			],
+			"alumniOf": {
+				"@type": "Organization",
+				"name": "Technology Professional"
+			},
+			"hasOccupation": {
+				"@type": "Occupation",
+				"name": finalProfileData.jobTitle || finalProfileData.title,
+				"occupationLocation": {
+					"@type": "Country",
+					"name": "India"
+				},
+				"skills": [
+					"JavaScript", "TypeScript", "React", "Node.js", 
+					"Python", "Mobile Development", "Web Development",
+					"Software Architecture", "API Development", "Database Design"
+				]
+			}
+		},
+		// Organization Schema - Company
+		{
+			"@type": "Organization",
+			"@id": `${siteUrl}#organization`,
+			"name": "Parallaxis Innovations",
+			"alternateName": ["Parallaxis", "Parallaxis Studio"],
+			"url": siteUrl,
+			"logo": {
+				"@type": "ImageObject",
+				"@id": `${siteUrl}/logo.svg#logo`,
+				"url": `${siteUrl}/logo.svg`,
+				"contentUrl": `${siteUrl}/logo.svg`,
+				"width": 200,
+				"height": 200,
+				"caption": "Parallaxis Innovations Logo"
+			},
+			"description": "Leading digital innovation company specializing in web development, mobile applications, and custom software solutions.",
+			"founder": {
+				"@type": "Person",
+				"@id": `${profileUrl}#person`
+			},
+			"employee": {
+				"@type": "Person", 
+				"@id": `${profileUrl}#person`
+			},
+			"address": {
+				"@type": "PostalAddress",
+				"addressCountry": "IN",
+				"addressLocality": "India"
+			},
+			"contactPoint": {
+				"@type": "ContactPoint",
+				"telephone": finalProfileData.phone,
+				"email": finalProfileData.email,
+				"contactType": "customer service",
+				"availableLanguage": ["English", "Hindi"]
+			},
+			"sameAs": [
+				"https://linkedin.com/company/parallaxis-innovations",
+				"https://github.com/parallaxis-innovations"
+			],
+			"knowsAbout": [
+				"Web Development",
+				"Mobile App Development",
+				"Digital Transformation",
+				"Software Solutions",
+				"Technology Consulting",
+				"UI/UX Design"
+			]
+		},
+		// WebPage Schema
+		{
+			"@type": "WebPage",
+			"@id": `${profileUrl}#webpage`,
+			"url": profileUrl,
+			"name": profileTitle,
+			"description": profileDescription,
+			"inLanguage": "en-US",
+			"isPartOf": {
+				"@type": "WebSite",
+				"@id": `${siteUrl}#website`
+			},
+			"about": {
+				"@type": "Person",
+				"@id": `${profileUrl}#person`
+			},
+			"mainEntity": {
+				"@type": "Person",
+				"@id": `${profileUrl}#person`
+			},
+			"breadcrumb": {
+				"@type": "BreadcrumbList",
+				"@id": `${profileUrl}#breadcrumb`,
+				"itemListElement": [
+					{
+						"@type": "ListItem",
+						"position": 1,
+						"name": "Home",
+						"item": siteUrl
+					},
+					{
+						"@type": "ListItem",
+						"position": 2,
+						"name": "Team",
+						"item": `${siteUrl}/team`
+					},
+					{
+						"@type": "ListItem",
+						"position": 3,
+						"name": finalProfileData.name,
+						"item": profileUrl
+					}
+				]
+			},
+			"datePublished": new Date().toISOString(),
+			"dateModified": new Date().toISOString(),
+			"author": {
+				"@type": "Person",
+				"@id": `${profileUrl}#person`
+			},
+			"publisher": {
+				"@type": "Organization",
+				"@id": `${siteUrl}#organization`
+			}
+		},
+		// WebSite Schema
+		{
+			"@type": "WebSite",
+			"@id": `${siteUrl}#website`,
+			"url": siteUrl,
+			"name": "Parallaxis Innovations",
+			"description": "Leading digital innovation company specializing in web development, mobile applications, and custom software solutions.",
+			"inLanguage": "en-US",
+			"potentialAction": [
+				{
+					"@type": "SearchAction",
+					"target": {
+						"@type": "EntryPoint",
+						"urlTemplate": `${siteUrl}/search?q={search_term_string}`
+					},
+					"query-input": "required name=search_term_string"
+				}
+			],
+			"publisher": {
+				"@type": "Organization",
+				"@id": `${siteUrl}#organization`
+			}
+		},
+		// Professional Service Schema (if services exist)
+		...(finalProfileData.services ? finalProfileData.services.map((service, index) => ({
+			"@type": "Service",
+			"@id": `${profileUrl}#service-${index}`,
+			"name": service.title,
+			"description": service.description,
+			"provider": {
+				"@type": "Person",
+				"@id": `${profileUrl}#person`
+			},
+			"areaServed": {
+				"@type": "Country",
+				"name": "Global"
+			},
+			"serviceType": service.title,
+			"category": "Technology Services"
+		})) : [])
+	]
+};
 ---
 
-<BaseLayout>
+<BaseLayout seo={seo}>
+	<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	
 	<Profile
 		profileId={finalProfileData.id}
 		name={finalProfileData.name}
