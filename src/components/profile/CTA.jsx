@@ -88,8 +88,7 @@ export const FinalCTASection = ({ email, calendlyUrl }) => {
           className="cta-subtitle text-lg sm:text-xl lg:text-2xl text-white/70 mb-12 leading-relaxed max-w-2xl mx-auto"
           variants={itemVariants}
         >
-          Let's discuss your project and turn your vision into reality.
-          Book a free 30-minute strategy call today.
+          Book a free strategy call to discuss your project and explore how we can take it from concept to market and beyond.
         </motion.p>
 
         <motion.div
