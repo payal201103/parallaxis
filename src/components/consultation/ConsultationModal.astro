@@ -1,0 +1,1288 @@
+---
+// src/components/consultation/ConsultationModal.astro
+// Modal wrapper for the consultation form with intelligent timing and user tracking
+---
+
+<!-- Modal Backdrop & Container -->
+<div
+	id="consultation-modal"
+	class="consultation-modal hidden"
+	role="dialog"
+	aria-labelledby="modal-title"
+	aria-describedby="modal-description"
+	aria-hidden="true">
+	<!-- Backdrop -->
+	<div class="modal-backdrop" data-modal-close></div>
+
+	<!-- Modal Content -->
+	<div class="modal-container">
+		<div class="modal-content">
+			<!-- Close Button -->
+			<button type="button" class="modal-close-btn" data-modal-close aria-label="Close consultation form" title="Close">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+
+			<!-- Form Content -->
+			<div class="consultation-form-wrapper">
+				<!-- Fixed Header Section -->
+				<div class="form-header">
+					<h2 class="form-title" id="modal-title">Start Your Digital Journey</h2>
+					<p class="form-subtitle" id="modal-description">Fill out the form below, and our team will reach out within 48 hours</p>
+				</div>
+
+				<!-- Scrollable Form Content -->
+				<div class="form-content-scrollable">
+					<form
+						id="consultation-modal-form"
+						class="consultation-form"
+						aria-labelledby="modal-title"
+						aria-describedby="modal-description"
+						novalidate>
+						<div class="form-grid">
+							<div class="form-group">
+								<label for="modal-fullName" class="form-label">
+									Full Name
+									<span class="required-indicator" aria-label="required">*</span>
+								</label>
+								<input
+									type="text"
+									id="modal-fullName"
+									name="fullName"
+									required
+									class="form-input"
+									aria-describedby="modal-fullName-error"
+									autocomplete="name"
+									minlength="2"
+									maxlength="100"
+								/>
+								<span id="modal-fullName-error" class="error-message" aria-live="polite"></span>
+							</div>
+
+							<div class="form-group">
+								<label for="modal-email" class="form-label">
+									Email
+									<span class="required-indicator" aria-label="required">*</span>
+								</label>
+								<input
+									type="email"
+									id="modal-email"
+									name="email"
+									required
+									class="form-input"
+									aria-describedby="modal-email-error"
+									autocomplete="email"
+									maxlength="254"
+								/>
+								<span id="modal-email-error" class="error-message" aria-live="polite"></span>
+							</div>
+
+							<div class="form-group">
+								<label for="modal-company" class="form-label">Company Name</label>
+								<input type="text" id="modal-company" name="company" class="form-input" autocomplete="organization" maxlength="100" />
+							</div>
+
+							<div class="form-group">
+								<label for="modal-service" class="form-label">
+									Service
+									<span class="required-indicator" aria-label="required">*</span>
+								</label>
+								<select id="modal-service" name="service" required class="form-select" aria-describedby="modal-service-error">
+									<option value="" disabled selected>Select a service</option>
+									<option value="web-development">Web App Development</option>
+									<option value="mobile-development">Mobile App Development</option>
+									<option value="custom-software">Custom Software Development</option>
+									<option value="api-integration">API Integration</option>
+									<option value="ai-ml">AI/ML Development</option>
+									<option value="other">Other</option>
+								</select>
+								<span id="modal-service-error" class="error-message" aria-live="polite"></span>
+							</div>
+
+							<div class="form-group form-group-full">
+								<label for="modal-message" class="form-label">
+									Tell us about your project
+									<span class="required-indicator" aria-label="required">*</span>
+								</label>
+								<textarea
+									id="modal-message"
+									name="message"
+									rows="4"
+									required
+									class="form-textarea"
+									placeholder="Describe your project requirements, goals, and any specific features you have in mind..."
+									aria-describedby="modal-message-error modal-message-help"
+									minlength="10"
+									maxlength="1000">
+								</textarea>
+								<span id="modal-message-help" class="form-help">Minimum 10 characters required</span>
+								<span id="modal-message-error" class="error-message" aria-live="polite"></span>
+							</div>
+						</div>
+
+						<div class="form-submit">
+							<button type="submit" class="consultation-action-btn" aria-describedby="modal-submit-status">
+								<span id="modal-submit-text">Get Your Free Consultation</span>
+								<span id="modal-loading-spinner" class="loading-spinner hidden" aria-hidden="true">
+									<svg class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+										<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+										<path
+											class="opacity-75"
+											fill="currentColor"
+											d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+										</path>
+									</svg>
+								</span>
+							</button>
+						</div>
+
+						<!-- Status message -->
+						<div id="modal-form-status" class="form-status hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+					</form>
+				</div>
+				<!-- End scrollable content -->
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	/* Modal Base Styles */
+	.consultation-modal {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 9999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		box-sizing: border-box;
+		/* Prevent scroll when modal is open */
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.modal-backdrop {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.6);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		cursor: pointer;
+		z-index: 1;
+	}
+
+	.modal-container {
+		position: relative;
+		width: 100%;
+		max-width: 900px;
+		max-height: 90vh;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.modal-content {
+		background: white;
+		border-radius: 24px;
+		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+		width: 100%;
+		max-height: 90vh;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden; /* Prevent content from overflowing the rounded corners */
+	}
+
+	/* Close Button - Now fixed at top */
+	.modal-close-btn {
+		position: absolute;
+		top: 1.5rem;
+		right: 1.5rem;
+		background: rgba(0, 0, 0, 0.1);
+		border: none;
+		border-radius: 12px;
+		width: 44px;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		z-index: 20; /* Higher z-index to stay above scrollable content */
+		color: #6b7280;
+	}
+
+	.modal-close-btn:hover {
+		background: rgba(0, 0, 0, 0.15);
+		color: #374151;
+		transform: scale(1.05);
+	}
+
+	.modal-close-btn:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	/* Form Styles - Updated for better scrolling */
+	.consultation-form-wrapper {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	.form-header {
+		/* Fixed header that doesn't scroll */
+		flex-shrink: 0;
+		padding: 3rem 3rem 0 3rem;
+		background: white;
+		border-radius: 24px 24px 0 0;
+	}
+
+	.form-content-scrollable {
+		/* Scrollable form content area */
+		flex: 1;
+		overflow-y: auto;
+		padding: 2rem 3rem 3rem 3rem;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.form-title {
+		font-size: clamp(1.8rem, 3vw, 2.5rem);
+		font-weight: 700;
+		color: #1f2937;
+		margin-bottom: 0.5rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		line-height: 1.2;
+	}
+
+	.form-subtitle {
+		color: #6b7280;
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+
+	.consultation-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.form-group-full {
+		grid-column: 1 / -1;
+	}
+
+	.form-label {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #374151;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.required-indicator {
+		color: #dc2626;
+		font-weight: 700;
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		padding: 0.875rem 1rem;
+		border: 1px solid #d1d5db;
+		border-radius: 12px;
+		font-size: 1rem;
+		transition: all 0.3s ease;
+		background: rgba(255, 255, 255, 0.8);
+		font-family: inherit;
+		line-height: 1.5;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: #667eea;
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+		background: rgba(255, 255, 255, 0.95);
+	}
+
+	.form-input:invalid:not(:focus):not(:placeholder-shown),
+	.form-select:invalid:not(:focus),
+	.form-textarea:invalid:not(:focus):not(:placeholder-shown) {
+		border-color: #dc2626;
+		box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+	}
+
+	.error-message {
+		color: #dc2626;
+		font-size: 0.875rem;
+		font-weight: 500;
+		min-height: 1.25rem;
+		display: block;
+	}
+
+	.form-help {
+		color: #6b7280;
+		font-size: 0.875rem;
+		margin-top: 0.25rem;
+	}
+
+	.form-select {
+		appearance: none;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+		background-position: right 0.5rem center;
+		background-repeat: no-repeat;
+		background-size: 1.5em 1.5em;
+		padding-right: 2.5rem;
+		cursor: pointer;
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+		max-height: 200px;
+	}
+
+	.consultation-action-btn {
+		width: 100%;
+		padding: 1rem 2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+		border: none;
+		border-radius: 16px;
+		font-weight: 600;
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 56px;
+		will-change: transform;
+		transform: translateZ(0);
+	}
+
+	.consultation-action-btn:hover:not(:disabled) {
+		transform: translateY(-4px) scale(1.02) translateZ(0);
+		box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+	}
+
+	.consultation-action-btn:focus {
+		outline: 3px solid rgba(102, 126, 234, 0.5);
+		outline-offset: 2px;
+	}
+
+	.consultation-action-btn:disabled {
+		opacity: 0.7;
+		cursor: not-allowed;
+		transform: none;
+	}
+
+	.loading-spinner {
+		width: 20px;
+		height: 20px;
+	}
+
+	.form-status {
+		margin-top: 1rem;
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+		font-weight: 500;
+		border: 1px solid transparent;
+	}
+
+	.form-status.success {
+		background: #dcfce7;
+		color: #166534;
+		border-color: #bbf7d0;
+	}
+
+	.form-status.error {
+		background: #fef2f2;
+		color: #dc2626;
+		border-color: #fecaca;
+	}
+
+	/* Animation classes */
+	.modal-enter {
+		opacity: 0;
+		transform: scale(0.9) translateY(20px);
+	}
+
+	.modal-enter-active {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+		transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.modal-exit {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+
+	.modal-exit-active {
+		opacity: 0;
+		transform: scale(0.9) translateY(20px);
+		transition: all 0.2s ease-out;
+	}
+
+	/* High contrast mode support */
+	@media (prefers-contrast: high) {
+		.modal-backdrop {
+			background: rgba(0, 0, 0, 0.8);
+		}
+
+		.form-input,
+		.form-select,
+		.form-textarea {
+			border: 2px solid #000;
+		}
+
+		.form-input:focus,
+		.form-select:focus,
+		.form-textarea:focus {
+			outline: 3px solid #000;
+			outline-offset: 2px;
+		}
+	}
+
+	/* Responsive Design */
+	@media (max-width: 768px) {
+		.consultation-modal {
+			padding: 0.5rem;
+			align-items: flex-start;
+			padding-top: 2rem;
+		}
+
+		.modal-container {
+			max-height: 95vh;
+		}
+
+		.modal-content {
+			border-radius: 16px;
+			max-height: 95vh;
+		}
+
+		.form-header {
+			padding: 2rem 2rem 0 2rem;
+		}
+
+		.form-content-scrollable {
+			padding: 1.5rem 2rem 2rem 2rem;
+		}
+
+		.form-grid {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.consultation-action-btn {
+			min-height: 48px;
+			font-size: 1rem;
+		}
+
+		.form-input,
+		.form-select,
+		.form-textarea {
+			min-height: 44px;
+			font-size: 16px; /* Prevent zoom on iOS */
+		}
+
+		.modal-close-btn {
+			top: 1rem;
+			right: 1rem;
+			width: 40px;
+			height: 40px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.form-header {
+			padding: 1.5rem 1.5rem 0 1.5rem;
+		}
+
+		.form-content-scrollable {
+			padding: 1.25rem 1.5rem 1.5rem 1.5rem;
+		}
+
+		.form-grid {
+			gap: 1.25rem;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.form-header {
+			padding: 1.25rem 1.25rem 0 1.25rem;
+		}
+
+		.form-content-scrollable {
+			padding: 1rem 1.25rem 1.25rem 1.25rem;
+		}
+	}
+
+	/* Prevent body scroll when modal is open */
+	.modal-open {
+		overflow: hidden;
+		height: 100vh;
+	}
+
+	/* Custom scrollbar for form content */
+	.form-content-scrollable::-webkit-scrollbar {
+		width: 4px;
+	}
+
+	.form-content-scrollable::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.form-content-scrollable::-webkit-scrollbar-thumb {
+		background: rgba(0, 0, 0, 0.2);
+		border-radius: 2px;
+	}
+
+	.form-content-scrollable::-webkit-scrollbar-thumb:hover {
+		background: rgba(0, 0, 0, 0.3);
+	}
+
+	/* Utility classes */
+	.hidden {
+		display: none !important;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* Reduce motion support */
+	@media (prefers-reduced-motion: reduce) {
+		.modal-enter-active,
+		.modal-exit-active {
+			transition: opacity 0.2s ease;
+		}
+
+		.consultation-action-btn,
+		.modal-close-btn,
+		.form-input,
+		.form-select,
+		.form-textarea {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// Enhanced modal management with intelligent timing and user behavior tracking
+	import { gsap } from "gsap";
+
+	// Configuration constants
+	const MODAL_CONFIG = {
+		SHOW_DELAY: 10000, // 5 seconds after page load
+		COOLDOWN_PERIOD: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
+		DISMISSAL_COOLDOWN: 5 * 60 * 1000, // 10 minutes after dismissal
+		STORAGE_KEYS: {
+			FORM_SUBMITTED: "consultation_form_submitted",
+			LAST_SHOWN: "consultation_modal_last_shown",
+			USER_DISMISSED: "consultation_modal_dismissed",
+			SUBMISSION_COUNT: "consultation_form_submissions",
+			DISMISSAL_COUNT: "consultation_modal_dismissal_count",
+		},
+	};
+
+	// Utility functions for localStorage management
+	const Storage = {
+		get(key: string): any {
+			try {
+				const item = localStorage.getItem(key);
+				return item ? JSON.parse(item) : null;
+			} catch (error) {
+				console.warn(`Error reading from localStorage: ${key}`, error);
+				return null;
+			}
+		},
+
+		set(key: string, value: any): void {
+			try {
+				localStorage.setItem(key, JSON.stringify(value));
+			} catch (error) {
+				console.warn(`Error writing to localStorage: ${key}`, error);
+			}
+		},
+
+		remove(key: string): void {
+			try {
+				localStorage.removeItem(key);
+			} catch (error) {
+				console.warn(`Error removing from localStorage: ${key}`, error);
+			}
+		},
+	};
+
+	// User behavior tracking
+	class UserBehaviorTracker {
+		static hasSubmittedForm(): boolean {
+			const submitted = Storage.get(MODAL_CONFIG.STORAGE_KEYS.FORM_SUBMITTED);
+			const submissionCount = Storage.get(MODAL_CONFIG.STORAGE_KEYS.SUBMISSION_COUNT) || 0;
+			return submitted === true && submissionCount > 0;
+		}
+
+		static markFormSubmitted(): void {
+			const currentCount = Storage.get(MODAL_CONFIG.STORAGE_KEYS.SUBMISSION_COUNT) || 0;
+			Storage.set(MODAL_CONFIG.STORAGE_KEYS.FORM_SUBMITTED, true);
+			Storage.set(MODAL_CONFIG.STORAGE_KEYS.SUBMISSION_COUNT, currentCount + 1);
+			Storage.set(MODAL_CONFIG.STORAGE_KEYS.LAST_SHOWN, Date.now());
+		}
+
+		static shouldShowModal(): boolean {
+			// Don't show if user has submitted form recently
+			if (this.hasSubmittedForm()) {
+				const lastShown = Storage.get(MODAL_CONFIG.STORAGE_KEYS.LAST_SHOWN) || 0;
+				const timeSinceLastShown = Date.now() - lastShown;
+
+				// If it's been more than 7 days since form submission, allow showing again
+				if (timeSinceLastShown < MODAL_CONFIG.COOLDOWN_PERIOD) {
+					return false;
+				}
+			}
+
+			// Check if user dismissed modal recently - now only 10 minutes!
+			const lastDismissed = Storage.get(MODAL_CONFIG.STORAGE_KEYS.USER_DISMISSED) || 0;
+			const timeSinceDismissed = Date.now() - lastDismissed;
+
+			// Don't show for 10 minutes after user dismisses (more persistent!)
+			if (timeSinceDismissed < MODAL_CONFIG.DISMISSAL_COOLDOWN) {
+				console.log(`Modal blocked: ${Math.ceil((MODAL_CONFIG.DISMISSAL_COOLDOWN - timeSinceDismissed) / 1000 / 60)} minutes remaining`);
+				return false;
+			}
+
+			return true;
+		}
+
+		static markUserDismissed(): void {
+			const currentDismissalCount = Storage.get(MODAL_CONFIG.STORAGE_KEYS.DISMISSAL_COUNT) || 0;
+			Storage.set(MODAL_CONFIG.STORAGE_KEYS.USER_DISMISSED, Date.now());
+			Storage.set(MODAL_CONFIG.STORAGE_KEYS.DISMISSAL_COUNT, currentDismissalCount + 1);
+
+			// Log for debugging
+			console.log(`Modal dismissed ${currentDismissalCount + 1} times. Will show again in 10 minutes.`);
+		}
+
+		static getDismissalCount(): number {
+			return Storage.get(MODAL_CONFIG.STORAGE_KEYS.DISMISSAL_COUNT) || 0;
+		}
+
+		static getTimeUntilNextShow(): number {
+			const lastDismissed = Storage.get(MODAL_CONFIG.STORAGE_KEYS.USER_DISMISSED) || 0;
+			if (!lastDismissed) return 0;
+
+			const timeSinceDismissed = Date.now() - lastDismissed;
+			const timeRemaining = MODAL_CONFIG.DISMISSAL_COOLDOWN - timeSinceDismissed;
+
+			return Math.max(0, timeRemaining);
+		}
+
+		static resetUserBehavior(): void {
+			Object.values(MODAL_CONFIG.STORAGE_KEYS).forEach((key) => {
+				Storage.remove(key);
+			});
+			console.log("All modal behavior tracking reset");
+		}
+	}
+
+	// Modal controller class
+	class ConsultationModal {
+		private modal: HTMLElement | null = null;
+		private form: HTMLFormElement | null = null;
+		private isVisible: boolean = false;
+		private showTimer: number | null = null;
+		private retryTimer: number | null = null; // New timer for retry attempts
+		private prefersReducedMotion: boolean = false;
+
+		constructor() {
+			this.modal = document.getElementById("consultation-modal");
+			this.form = document.getElementById("consultation-modal-form") as HTMLFormElement;
+			this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			this.init();
+		}
+
+		private init(): void {
+			if (!this.modal || !this.form) return;
+
+			this.setupEventListeners();
+			this.initForm();
+			this.scheduleModalShow();
+		}
+
+		private setupEventListeners(): void {
+			if (!this.modal) return;
+
+			// Close modal on backdrop click or close button click
+			const closeElements = this.modal.querySelectorAll("[data-modal-close]");
+			closeElements.forEach((element) => {
+				element.addEventListener("click", (e) => {
+					e.preventDefault();
+					this.hideModal(true); // true indicates user dismissed
+				});
+			});
+
+			// ESC key to close modal
+			document.addEventListener("keydown", (e) => {
+				if (e.key === "Escape" && this.isVisible) {
+					this.hideModal(true);
+				}
+			});
+
+			// Trap focus within modal when visible
+			document.addEventListener("keydown", (e) => {
+				if (e.key === "Tab" && this.isVisible) {
+					this.trapFocus(e);
+				}
+			});
+		}
+
+		private trapFocus(e: KeyboardEvent): void {
+			if (!this.modal) return;
+
+			const focusableElements = this.modal.querySelectorAll(
+				'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+			);
+
+			const firstElement = focusableElements[0] as HTMLElement;
+			const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+			if (e.shiftKey && document.activeElement === firstElement) {
+				e.preventDefault();
+				lastElement.focus();
+			} else if (!e.shiftKey && document.activeElement === lastElement) {
+				e.preventDefault();
+				firstElement.focus();
+			}
+		}
+
+		private scheduleModalShow(): void {
+			// Clear any existing timers
+			if (this.showTimer) {
+				clearTimeout(this.showTimer);
+			}
+			if (this.retryTimer) {
+				clearTimeout(this.retryTimer);
+			}
+
+			// Check if we should show the modal
+			if (!UserBehaviorTracker.shouldShowModal()) {
+				const timeUntilNextShow = UserBehaviorTracker.getTimeUntilNextShow();
+
+				if (timeUntilNextShow > 0) {
+					// Schedule the modal to show after the cooldown period
+					console.log(`Modal will show in ${Math.ceil(timeUntilNextShow / 1000 / 60)} minutes`);
+
+					this.retryTimer = window.setTimeout(() => {
+						console.log("Cooldown period ended, attempting to show modal...");
+						this.scheduleModalShow(); // Recursively check and schedule
+					}, timeUntilNextShow);
+				} else {
+					console.log("Modal show prevented by user behavior tracking");
+				}
+				return;
+			}
+
+			// Schedule modal to show after initial delay
+			this.showTimer = window.setTimeout(() => {
+				this.showModal();
+			}, MODAL_CONFIG.SHOW_DELAY);
+		}
+
+		private showModal(): void {
+			if (!this.modal || this.isVisible) return;
+
+			// Clear form fields
+			this.clearForm();
+
+			// Show modal
+			this.modal.classList.remove("hidden");
+			this.modal.setAttribute("aria-hidden", "false");
+			this.isVisible = true;
+
+			// Prevent body scroll
+			document.body.classList.add("modal-open");
+
+			// Animation
+			if (!this.prefersReducedMotion) {
+				gsap.fromTo(
+					this.modal.querySelector(".modal-content"),
+					{
+						opacity: 0,
+						scale: 0.9,
+						y: 20,
+					},
+					{
+						opacity: 1,
+						scale: 1,
+						y: 0,
+						duration: 0.3,
+						ease: "back.out(1.7)",
+					}
+				);
+
+				gsap.fromTo(
+					this.modal.querySelector(".modal-backdrop"),
+					{
+						opacity: 0,
+					},
+					{
+						opacity: 1,
+						duration: 0.2,
+					}
+				);
+			}
+
+			// Focus management
+			const firstInput = this.modal.querySelector("input, select, textarea") as HTMLElement;
+			if (firstInput) {
+				setTimeout(() => firstInput.focus(), 100);
+			}
+
+			// Analytics tracking
+			this.trackModalShow();
+		}
+
+		private hideModal(userDismissed: boolean = false): void {
+			if (!this.modal || !this.isVisible) return;
+
+			this.isVisible = false;
+
+			if (userDismissed) {
+				UserBehaviorTracker.markUserDismissed();
+
+				// Schedule the modal to reappear after 10 minutes
+				console.log("Modal dismissed, scheduling reappearance in 10 minutes...");
+				this.scheduleModalShow();
+			}
+
+			// Animation
+			if (!this.prefersReducedMotion) {
+				gsap.to(this.modal.querySelector(".modal-content"), {
+					opacity: 0,
+					scale: 0.9,
+					y: 20,
+					duration: 0.2,
+					ease: "power2.inOut",
+				});
+
+				gsap.to(this.modal.querySelector(".modal-backdrop"), {
+					opacity: 0,
+					duration: 0.2,
+					onComplete: () => {
+						this.completeHide();
+					},
+				});
+			} else {
+				this.completeHide();
+			}
+		}
+
+		private completeHide(): void {
+			if (!this.modal) return;
+
+			this.modal.classList.add("hidden");
+			this.modal.setAttribute("aria-hidden", "true");
+			document.body.classList.remove("modal-open");
+		}
+
+		private clearForm(): void {
+			if (!this.form) return;
+
+			// Clear all form fields
+			const inputs = this.form.querySelectorAll("input, select, textarea");
+			inputs.forEach((field: any) => {
+				if (field.type !== "submit" && field.type !== "button") {
+					field.value = "";
+				}
+			});
+
+			// Clear error messages
+			const errorElements = this.form.querySelectorAll(".error-message");
+			errorElements.forEach((element: any) => {
+				element.textContent = "";
+			});
+
+			// Reset validation states
+			const validationFields = ["modal-fullName", "modal-email", "modal-service", "modal-message"];
+			validationFields.forEach((fieldId) => {
+				const field = document.getElementById(fieldId) as HTMLInputElement;
+				if (field) {
+					field.setAttribute("aria-invalid", "false");
+				}
+			});
+		}
+
+		private initForm(): void {
+			if (!this.form) return;
+
+			// Form validation (reusing validation logic from original component)
+			const validators = {
+				fullName: (value: string) => {
+					const trimmedValue = value.trim();
+					if (!trimmedValue) return "Full name is required";
+					if (trimmedValue.length < 2) return "Full name must be at least 2 characters";
+					if (trimmedValue.length > 100) return "Full name must be less than 100 characters";
+					return "";
+				},
+				email: (value: string) => {
+					const trimmedValue = value.trim();
+					if (!trimmedValue) return "Email is required";
+					const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+					if (!emailRegex.test(trimmedValue)) return "Please enter a valid email address";
+					return "";
+				},
+				service: (value: string) => {
+					if (!value.trim()) return "Please select a service";
+					return "";
+				},
+				message: (value: string) => {
+					const trimmedValue = value.trim();
+					if (!trimmedValue) return "Project description is required";
+					if (trimmedValue.length < 10) return "Please provide at least 10 characters";
+					if (trimmedValue.length > 1000) return "Project description must be less than 1000 characters";
+					return "";
+				},
+			};
+
+			// Real-time validation
+			const validateField = (fieldName: string, value: string) => {
+				const actualFieldName = fieldName.replace("modal-", "");
+				const errorElement = document.getElementById(`${fieldName}-error`);
+				const inputElement = document.getElementById(fieldName) as HTMLInputElement;
+
+				if (validators[actualFieldName as keyof typeof validators]) {
+					const error = validators[actualFieldName as keyof typeof validators](value);
+
+					if (errorElement) {
+						errorElement.textContent = error;
+					}
+
+					if (inputElement) {
+						inputElement.setAttribute("aria-invalid", error ? "true" : "false");
+					}
+
+					return !error;
+				}
+				return true;
+			};
+
+			// Add real-time validation listeners
+			const fields = ["modal-fullName", "modal-email", "modal-service", "modal-message"];
+			fields.forEach((fieldName) => {
+				const field = document.getElementById(fieldName) as HTMLInputElement;
+				if (field) {
+					const debouncedValidate = this.debounce(() => {
+						validateField(fieldName, field.value);
+					}, 300);
+
+					field.addEventListener("blur", () => validateField(fieldName, field.value));
+					field.addEventListener("input", debouncedValidate);
+				}
+			});
+
+			// Form submission
+			this.form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+
+				const formData = new FormData(this.form!);
+				const data = {
+					fullName: (formData.get("fullName") as string)?.trim() || "",
+					email: (formData.get("email") as string)?.trim() || "",
+					service: (formData.get("service") as string)?.trim() || "",
+					companyName: (formData.get("company") as string)?.trim() || "",
+					message: (formData.get("message") as string)?.trim() || "",
+					formType: "Lead Capture - Modal",
+				};
+
+				// Comprehensive validation
+				let isValid = true;
+				const validationFields = ["modal-fullName", "modal-email", "modal-service", "modal-message"];
+
+				validationFields.forEach((fieldName) => {
+					const actualFieldName = fieldName.replace("modal-", "");
+					const fieldValue = data[actualFieldName as keyof typeof data] || "";
+					if (!validateField(fieldName, fieldValue)) {
+						isValid = false;
+					}
+				});
+
+				if (!isValid) {
+					this.showStatus("Please correct the errors above.", "error");
+					const firstError = this.form!.querySelector('[aria-invalid="true"]') as HTMLElement;
+					if (firstError) {
+						firstError.focus();
+					}
+					return;
+				}
+
+				// Loading state
+				this.setLoadingState(true);
+				this.hideStatus();
+
+				try {
+					const n8nUrl = import.meta.env.PUBLIC_N8N_URL;
+					if (!n8nUrl) {
+						throw new Error("Form configuration error");
+					}
+
+					const controller = new AbortController();
+					const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+					const response = await fetch(n8nUrl, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify(data),
+						signal: controller.signal,
+					});
+
+					clearTimeout(timeoutId);
+
+					if (!response.ok) {
+						throw new Error(`Server error: ${response.status}`);
+					}
+
+					// Mark form as submitted
+					UserBehaviorTracker.markFormSubmitted();
+
+					this.showStatus("Message sent successfully! We'll get back to you within 48 hours.", "success");
+					this.clearForm();
+
+					// Analytics tracking
+					this.trackFormSubmission();
+
+					// Hide modal after success
+					setTimeout(() => {
+						this.hideModal(false);
+					}, 2000);
+				} catch (error) {
+					console.error("Form submission error:", error);
+					if (error.name === "AbortError") {
+						this.showStatus("Request timed out. Please try again.", "error");
+					} else {
+						this.showStatus("Failed to send message. Please try again or contact us directly.", "error");
+					}
+				} finally {
+					this.setLoadingState(false);
+				}
+			});
+		}
+
+		private setLoadingState(loading: boolean): void {
+			const submitBtn = this.form?.querySelector('button[type="submit"]') as HTMLButtonElement;
+			const submitText = document.getElementById("modal-submit-text");
+			const loadingSpinner = document.getElementById("modal-loading-spinner");
+
+			if (submitBtn && submitText && loadingSpinner) {
+				submitBtn.disabled = loading;
+				submitBtn.setAttribute("aria-busy", loading.toString());
+
+				if (loading) {
+					submitText.classList.add("hidden");
+					loadingSpinner.classList.remove("hidden");
+					loadingSpinner.setAttribute("aria-hidden", "false");
+				} else {
+					submitText.classList.remove("hidden");
+					loadingSpinner.classList.add("hidden");
+					loadingSpinner.setAttribute("aria-hidden", "true");
+				}
+			}
+		}
+
+		private showStatus(message: string, type: "success" | "error"): void {
+			const statusDiv = document.getElementById("modal-form-status");
+			if (statusDiv) {
+				statusDiv.textContent = message;
+				statusDiv.className = `form-status ${type}`;
+				statusDiv.classList.remove("hidden");
+
+				statusDiv.setAttribute("aria-live", "polite");
+				statusDiv.setAttribute("role", "status");
+
+				if (!this.prefersReducedMotion) {
+					gsap.fromTo(
+						statusDiv,
+						{
+							opacity: 0,
+							y: -10,
+						},
+						{
+							opacity: 1,
+							y: 0,
+							duration: 0.3,
+							ease: "back.out(1.7)",
+						}
+					);
+				}
+
+				if (type === "success") {
+					setTimeout(() => {
+						this.hideStatus();
+					}, 5000);
+				}
+			}
+		}
+
+		private hideStatus(): void {
+			const statusDiv = document.getElementById("modal-form-status");
+			if (statusDiv) {
+				statusDiv.classList.add("hidden");
+			}
+		}
+
+		private debounce(func: Function, wait: number): Function {
+			let timeout: number;
+			return function executedFunction(...args: any[]) {
+				const later = () => {
+					clearTimeout(timeout);
+					func(...args);
+				};
+				clearTimeout(timeout);
+				timeout = setTimeout(later, wait);
+			};
+		}
+
+		private trackModalShow(): void {
+			const dismissalCount = UserBehaviorTracker.getDismissalCount();
+
+			// Analytics tracking for modal show
+			if (typeof gtag !== "undefined") {
+				gtag("event", "modal_show", {
+					event_category: "engagement",
+					event_label: "consultation_modal",
+					custom_parameters: {
+						dismissal_count: dismissalCount,
+						show_attempt: dismissalCount + 1,
+					},
+				});
+			}
+
+			// Custom analytics can be added here
+			console.log(`Consultation modal shown (attempt ${dismissalCount + 1})`);
+		}
+
+		private trackFormSubmission(): void {
+			// Analytics tracking for form submission
+			if (typeof gtag !== "undefined") {
+				gtag("event", "form_submit", {
+					event_category: "engagement",
+					event_label: "consultation_modal_form",
+					value: 1,
+				});
+			}
+
+			console.log("Consultation form submitted via modal");
+		}
+
+		// Public methods for external control
+		public forceShow(): void {
+			this.showModal();
+		}
+
+		public forceHide(): void {
+			this.hideModal(true);
+		}
+
+		public resetBehaviorTracking(): void {
+			UserBehaviorTracker.resetUserBehavior();
+		}
+
+		// Cleanup method
+		public destroy(): void {
+			if (this.showTimer) {
+				clearTimeout(this.showTimer);
+			}
+
+			if (this.retryTimer) {
+				clearTimeout(this.retryTimer);
+			}
+
+			if (this.isVisible) {
+				this.hideModal(false);
+			}
+		}
+	}
+
+	// Global modal instance
+	let modalInstance: ConsultationModal | null = null;
+
+	// Initialize modal when DOM is ready
+	function initConsultationModal() {
+		// Destroy existing instance if any
+		if (modalInstance) {
+			modalInstance.destroy();
+		}
+
+		// Create new instance
+		modalInstance = new ConsultationModal();
+
+		// Expose modal instance globally for debugging
+		if (typeof window !== "undefined") {
+			(window as any).consultationModal = modalInstance;
+		}
+	}
+
+	// Initialize on DOM ready
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initConsultationModal);
+	} else {
+		initConsultationModal();
+	}
+
+	// Re-initialize on Astro page transitions
+	document.addEventListener("astro:page-load", initConsultationModal);
+
+	// Cleanup on page unload
+	window.addEventListener("beforeunload", () => {
+		if (modalInstance) {
+			modalInstance.destroy();
+		}
+	});
+</script>
