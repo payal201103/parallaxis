@@ -2,6 +2,10 @@ import { motion } from 'framer-motion';
 import { Linkedin, MessageSquareShare, PhoneCall, Mail } from 'lucide-react';
 
 export const SocialLinks = ({ socialLinks }) => {
+  // Clean phone number - remove all non-numeric characters
+  const cleanPhone = socialLinks.whatsapp?.replace(/\D/g, '') || '';
+  const cleanCallPhone = socialLinks.phone?.replace(/\D/g, '') || '';
+
   const socialItems = [
     {
       name: 'LinkedIn',
@@ -12,27 +16,26 @@ export const SocialLinks = ({ socialLinks }) => {
     },
     {
       name: 'WhatsApp',
-      url: `https://wa.me/91${socialLinks.whatsapp}`,
+      url: `https://api.whatsapp.com/send?phone=91${cleanPhone}`,
       icon: <MessageSquareShare className="w-6 h-6" />,
       handle: 'Chat with me',
       color: '#25D366'
     },
     {
       name: 'Call',
-      url: `tel:${socialLinks.phone}`, 
+      url: `tel:+91${cleanCallPhone}`,
       icon: <PhoneCall className="w-6 h-6" />,
-      handle: socialLinks.phone, 
+      handle: socialLinks.phone,
       color: '#1da1f2'
     },
     {
       name: 'Email',
       url: `mailto:${socialLinks.email}`,
       icon: <Mail className="w-6 h-6" />,
-      handle: socialLinks.email, 
-      color: '#ff6b6b'
+      handle: socialLinks.email,
+      color: '#EA4335'
     }
   ];
-
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -71,7 +74,7 @@ export const SocialLinks = ({ socialLinks }) => {
           href={social.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="social-card group relative overflow-hidden bg-white/90 border border-gray-200 rounded-2xl p-6 text-center transition-all duration-300 backdrop-blur-sm flex flex-col items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:ring-offset-transparent "
+          className="social-card group relative overflow-hidden bg-white/90 border border-gray-200 rounded-2xl p-6 text-center transition-all duration-300 backdrop-blur-sm flex flex-col items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:ring-offset-transparent"
           variants={itemVariants}
           whileHover={{
             y: -5,
@@ -124,6 +127,5 @@ export const SocialLinks = ({ socialLinks }) => {
         </motion.a>
       ))}
     </motion.div>
-
   );
 };
